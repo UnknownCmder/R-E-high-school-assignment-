@@ -1,0 +1,53 @@
+{
+  "source": {
+    "workbook": "R&2.xlsx",
+    "note": "주차장 자료는 A2~F26, 셔틀버스 노선은 A30~B36에서 가져왔습니다.",
+    "sheetNoteB27": "(500 미터마다 점찍기)"
+  },
+  "metersPerUnit": 100,
+  "fields": {
+    "id": "A열 주차장 번호입니다. parking.json의 같은 번호로 이름과 좌표를 찾습니다.",
+    "castleDistanceUnits": "B열 원래 값. 1단위는 100m로 설정하며, 이 값에 metersPerUnit을 곱하면 m입니다.",
+    "hasShuttle": "C열 1은 운행(true), 0은 미운행(false)입니다.",
+    "route": "D열 셔틀 번호입니다. 미운행 표시 x는 null로 저장합니다.",
+    "isPaid": "E열 1은 유료(true), 0은 무료(false)입니다.",
+    "capacity": "F열 전체 주차 가능 대수입니다.",
+    "shuttleRoutes": "A30~B36에 적힌 순서입니다. 실제 운행 방향은 별도로 표시되어 있지 않습니다."
+  },
+  "parkingLots": [
+    {"id": "P1", "castleDistanceUnits": 66, "hasShuttle": true, "route": 1, "isPaid": false, "capacity": 1433},
+    {"id": "P2", "castleDistanceUnits": 65, "hasShuttle": true, "route": 2, "isPaid": false, "capacity": 588},
+    {"id": "P3", "castleDistanceUnits": 60, "hasShuttle": true, "route": 2, "isPaid": false, "capacity": 774},
+    {"id": "P4", "castleDistanceUnits": 68, "hasShuttle": true, "route": 3, "isPaid": false, "capacity": 719},
+    {"id": "P5", "castleDistanceUnits": 70, "hasShuttle": true, "route": 3, "isPaid": false, "capacity": 189},
+    {"id": "P6", "castleDistanceUnits": 72, "hasShuttle": true, "route": 3, "isPaid": false, "capacity": 133},
+    {"id": "P7", "castleDistanceUnits": 77, "hasShuttle": true, "route": 4, "isPaid": false, "capacity": 1200},
+    {"id": "P8", "castleDistanceUnits": 13, "hasShuttle": true, "route": 5, "isPaid": false, "capacity": 600},
+    {"id": "P9", "castleDistanceUnits": 14, "hasShuttle": true, "route": 5, "isPaid": false, "capacity": 500},
+    {"id": "P10", "castleDistanceUnits": 14, "hasShuttle": true, "route": 5, "isPaid": false, "capacity": 201},
+    {"id": "P11", "castleDistanceUnits": 14, "hasShuttle": true, "route": 5, "isPaid": false, "capacity": 40},
+    {"id": "P12", "castleDistanceUnits": 13, "hasShuttle": true, "route": 5, "isPaid": false, "capacity": 100},
+    {"id": "P13", "castleDistanceUnits": 20, "hasShuttle": true, "route": 5, "isPaid": false, "capacity": 80},
+    {"id": "P14", "castleDistanceUnits": 42, "hasShuttle": true, "route": 6, "isPaid": false, "capacity": 400},
+    {"id": "P15", "castleDistanceUnits": 41, "hasShuttle": true, "route": 6, "isPaid": false, "capacity": 76},
+    {"id": "P16", "castleDistanceUnits": 40, "hasShuttle": true, "route": 6, "isPaid": false, "capacity": 250},
+    {"id": "P17", "castleDistanceUnits": 110, "hasShuttle": true, "route": 7, "isPaid": false, "capacity": 850},
+    {"id": "P18", "castleDistanceUnits": 8, "hasShuttle": false, "route": null, "isPaid": false, "capacity": 398},
+    {"id": "P19", "castleDistanceUnits": 30, "hasShuttle": false, "route": null, "isPaid": false, "capacity": 692},
+    {"id": "P20", "castleDistanceUnits": 27, "hasShuttle": false, "route": null, "isPaid": false, "capacity": 20},
+    {"id": "P21", "castleDistanceUnits": 24, "hasShuttle": false, "route": null, "isPaid": false, "capacity": 220},
+    {"id": "P22", "castleDistanceUnits": 4, "hasShuttle": false, "route": null, "isPaid": true, "capacity": 94},
+    {"id": "P23", "castleDistanceUnits": 5, "hasShuttle": false, "route": null, "isPaid": true, "capacity": 218},
+    {"id": "P24", "castleDistanceUnits": 6, "hasShuttle": false, "route": null, "isPaid": true, "capacity": 149},
+    {"id": "P25", "castleDistanceUnits": 6, "hasShuttle": false, "route": null, "isPaid": false, "capacity": 74}
+  ],
+  "shuttleRoutes": {
+    "1": ["P1"],
+    "2": ["P2", "P3"],
+    "3": ["P4", "P5", "P6"],
+    "4": ["P7"],
+    "5": ["P8", "P9", "P10", "P11", "P12", "P13"],
+    "6": ["P14", "P15", "P16"],
+    "7": ["P17"]
+  }
+}

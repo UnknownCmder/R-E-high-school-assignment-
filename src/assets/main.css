@@ -1,35 +1,50 @@
-@import './base.css';
-
-#app {
-  max-width: 1280px;
-  margin: 0 auto;
-  padding: 2rem;
-  font-weight: normal;
+/* main.js가 불러오는 공통 스타일입니다. 화면별 배치는 App.vue에서 관리합니다. */
+:root {
+  /* 색 이름을 변수로 관리하면 같은 역할을 하는 글자와 선을 한 번에 수정할 수 있습니다. */
+  --ink: #162641;
+  --muted: #5b6c82;
+  --line: #dfe6ef;
+  --blue: #1857dc;
+  --green: #00876c;
+  font-family: 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  color: var(--ink);
+  background: #f6f8fc;
+  letter-spacing: -0.035em;
+  line-height: 1.5;
+  word-break: keep-all;
 }
 
-a,
-.green {
+/* 테두리와 안쪽 여백까지 너비에 포함해 카드가 열 너비를 넘지 않게 합니다. */
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+body, h1, h2, h3, p, ul, ol, dl, dd, input {
+  margin: 0;
+}
+
+ul, ol {
+  list-style: none;
+  padding: 0;
+}
+
+/* 메뉴의 링크와 버튼에 한글 글꼴과 색을 그대로 물려줍니다. */
+a, button {
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
   text-decoration: none;
-  color: hsla(160, 100%, 37%, 1);
-  transition: 0.4s;
-  padding: 3px;
 }
 
-@media (hover: hover) {
-  a:hover {
-    background-color: hsla(160, 100%, 37%, 0.2);
-  }
+button {
+  cursor: pointer;
+  padding: 0;
+  border: 0;
+  background: none;
 }
 
-@media (min-width: 1024px) {
-  body {
-    display: flex;
-    place-items: center;
-  }
-
-  #app {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    padding: 0 2rem;
-  }
+/* 키보드 Tab 키로 이동할 때 선택된 메뉴나 버튼을 구분할 수 있게 합니다. */
+:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 3px;
 }

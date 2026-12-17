@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 900 200">
+  <!-- 상단 장식용 풍경입니다. 실제 주차장 위치와 지도 좌표에는 관여하지 않습니다. -->
+  <defs>
+    <!-- 왼쪽으로 갈수록 풍경이 옅어져 제목 뒤의 하늘색과 자연스럽게 이어집니다. -->
+    <linearGradient id="mist">
+      <stop stop-color="#edf5ff"/>
+      <stop offset=".37" stop-color="#edf5ff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="water" x2="0" y2="1">
+      <stop stop-color="#94caf8"/>
+      <stop offset="1" stop-color="#c4e5ff"/>
+    </linearGradient>
+    <linearGradient id="light" x2="0" y2="1">
+      <stop stop-color="#ff7851"/>
+      <stop offset="1" stop-color="#ffbd56"/>
+    </linearGradient>
+    <!-- 같은 소나무와 유등을 크기만 바꿔 여러 위치에 배치합니다. -->
+    <g id="pine">
+      <path d="M0 0q6-17-5-27M2-8l11-9" stroke="#275882" stroke-width="3" fill="none"/>
+      <path d="M-24-22q-3-8 9-9 4-14 17-5 14 0 12 10Q-3-20-24-22M-5-13q4-9 12-7 8-11 16-1 8-1 7 6Z" fill="#287c88"/>
+      <path d="M-24-22q20-1 36-5M-5-13l35-2" stroke="#236483" stroke-width="3"/>
+    </g>
+    <g id="lantern">
+      <path d="M-3-2h6v5H-3zM-3 18h6v4H-3z" fill="#df5937"/>
+      <rect x="-8" width="16" height="20" rx="6" fill="url(#light)"/>
+      <path d="M-2 1q-4 9 0 18M2 1q4 9 0 18" stroke="#ffd47a" fill="none"/>
+      <path d="M0 22v6" stroke="#f18136" stroke-width="2"/>
+    </g>
+    <!-- 기와지붕과 단청을 하나의 부품으로 정의해 위층과 아래층에 재사용합니다. -->
+    <g id="roof">
+      <path d="M-107 1Q-68 4-45-20L45-20Q68 4 107 1L89 11Q0 20-89 11Z" fill="#274977"/>
+      <path d="M-107 0Q-76 5-44-21Q0-14 44-21Q76 5 107 0M-48-23Q0-15 48-23" fill="none" stroke="#183c67" stroke-width="4" stroke-linecap="round"/>
+      <path d="M-75 6l31-24M-54 7l20-24M-36 8l12-24M-18 9l6-25M0 10v-26M18 9l-6-25M36 8l-12-24M54 7l-20-24M75 6L44-18" stroke="#3e6492" stroke-width="2"/>
+      <path d="M-109 0Q-86 13 0 11Q86 13 109 0L94 12Q0 27-94 12Z" fill="#15345b"/>
+      <path d="M-93 12Q0 25 93 12L81 19Q0 28-81 19Z" fill="#199489"/>
+      <path d="M-81 17Q0 26 81 17" stroke="#ffce78" fill="none" stroke-dasharray="4 4" stroke-width="2"/>
+    </g>
+  </defs>
+  <!-- 먼 산, 구름과 해 -->
+  <circle cx="371" cy="85" r="47" fill="#ffdb89"/>
+  <path fill="#fff" d="M164 81q8-14 27-12 15-27 44-9 15-3 24 12 25-3 37 9ZM665 55q10-9 25-9 13-21 32-7 15-4 22 8 24 0 29 8ZM283 103q15-12 40-9 21-16 45 3h36l10 6Z"/>
+  <path fill="#c9e3ff" d="M0 154Q117 131 161 109T260 103L317 117Q398 71 429 79T490 97L600 94Q659 87 712 68T804 80L900 51V170H0Z"/>
+  <path fill="#9dc9f6" d="M0 160L109 124Q150 104 210 128T367 121Q461 86 493 108L649 123Q718 103 766 85T858 96L900 80V164H0Z"/>
+  <path fill="#73afe5" d="M0 164Q95 126 161 143T337 139Q403 118 452 123T629 132Q690 137 747 112T900 104V166H0Z"/>
+  <path d="M292 47q7-1 11 5 1-6 9-8M316 61q5-1 8 3 2-4 7-5M675 81q6-1 10 4 2-6 9-7" fill="none" stroke="#5387b8" stroke-width="2" stroke-linecap="round"/>
+  <!-- 강변의 나무와 석축 -->
+  <path d="M272 162q10-12 37-9 0-10 19-10 0-16 21-10 4-10 20-7 7-17 24-12 18-25 42 0l201 6q18-25 32-10 20-10 32 8 17-9 26 7 35-5 41 19 31 1 40 18Z" fill="#489da1"/>
+  <use xlink:href="#pine" transform="translate(429 146) scale(1.2)"/>
+  <use xlink:href="#pine" transform="translate(387 155) scale(.8)"/>
+  <use xlink:href="#pine" transform="translate(677 144) scale(1.25)"/>
+  <use xlink:href="#pine" transform="translate(717 151) scale(.8)"/>
+  <path fill="#628bb5" d="M449 124H647L664 158H430Z"/>
+  <path fill="none" stroke="#a2c3db" stroke-width="2" d="M443 137h210M437 148h220M465 137v11m40-11v11m40-11v11m40-11v11m40-11v11M481 148v10m40-10v10m40-10v10m40-10v10"/>
+  <!-- 누각의 기둥, 난간과 처마 -->
+  <g transform="translate(547 0)">
+    <path fill="#23647a" d="M-68 62H68V91H-68Z"/>
+    <path d="M-63 65v20m23-20v20m23-20v20m34-20v20m23-20v20m23-20v20" stroke="#e95d42" stroke-width="6"/>
+    <use xlink:href="#roof" transform="translate(0 50) scale(.92)"/>
+    <path fill="#306586" d="M-82 100H82V126H-82Z"/>
+    <path d="M-80 99v27m20-25v25m20-24v24m20-23v23m20-23v23m20-23v23m20-24v24m20-25v25m20-27v27" stroke="#ed6544" stroke-width="7"/>
+    <path d="M-96 114H96V128H-96Z" fill="#c44738"/>
+    <path d="M-92 120H92" stroke="#ffb565" stroke-dasharray="6 4" stroke-width="6"/>
+    <path d="M-100 113H100M-97 127H97" stroke="#a53f34" stroke-width="3"/>
+    <use xlink:href="#roof" transform="translate(0 81) scale(1.12 1)"/>
+    <path d="M-103 130H103" stroke="#345771" stroke-width="5"/>
+  </g>
+  <path fill="#347a93" d="M259 164q42-17 84-13 16-13 39-5 18-13 37-5 23-5 28 9 26 1 31 12h140q9-14 30-15 12-14 37-4 18-14 42 4 16-9 37 4 52-19 136-18v38Z"/>
+  <!-- 강물과 물결에 비친 풍경 -->
+  <path fill="url(#water)" d="M0 162H900V200H0Z"/>
+  <path d="M296 167h78m39 15h43m-88 8h16m343-18h88m-92 16h42m57-6h63M217 175h48" stroke="white" stroke-width="3" stroke-linecap="round" opacity=".8"/>
+  <path d="M425 166h242m-198 6h162m-114 6h134m-159 7h86m-37 6h60" stroke="#689cd0" stroke-width="4" stroke-linecap="round" opacity=".5"/>
+  <use xlink:href="#lantern" transform="translate(271 107) scale(.84)"/>
+  <use xlink:href="#lantern" transform="translate(430 28) scale(.58)"/>
+  <use xlink:href="#lantern" transform="translate(753 37) scale(1.28)"/>
+  <use xlink:href="#lantern" transform="translate(806 84) scale(.7)"/>
+  <use xlink:href="#lantern" transform="translate(189 60) scale(.52)"/>
+  <path fill="url(#mist)" d="M0 0H900V200H0Z"/>
+</svg>

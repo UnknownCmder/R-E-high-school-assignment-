@@ -1,8 +1,10 @@
 <script setup>
-import { onMounted, ref } from 'vue'
-import excel from './data/parking-excel.json'
-import { map, locations, sampleRecommendations } from './data/parking.json'
-import initialPoints from './data/map-points.json'
+import { computed, onMounted, ref } from 'vue'
+import { getDrivingDistanceKm } from './data/driving-distance.js'
+import simulationData from './data/simulation-data.json'
+
+const { mapData, origins: initialPoints, parkingSurvey: excel, sampleRecommendations } = simulationData
+const { map, locations } = mapData
 
 // ===== 엑셀 자료 연결 시작 =====
 // 엑셀의 주차장 번호(id)를 기준으로 지도에서 읽은 이름과 좌표를 연결합니다.
@@ -42,6 +44,20 @@ const points = ref([...initialPoints])
 const editing = ref(initialPoints.length === 0)
 const saving = ref(false)
 const saveError = ref('')
+const selectedOriginId = ref('')
+const editOriginId = ref('')
+const origins = computed(() => points.value.filter(point => point.id))
+const hasExtraPoints = computed(() => points.value.some(point => !point.id))
+
+function distanceLabel(parkingId) {
+  const km = getDrivingDistanceKm(selectedOriginId.value, parkingId)
+  return km === null ? '—' : `${km.toFixed(1)} km`
+}
+
+function startEdit() {
+  editOriginId.value = selectedOriginId.value || origins.value[0]?.id || ''
+  editing.value = true
+}
 
 // 프로젝트 파일에 직접 쓰는 기능은 이 컴퓨터에서 실행한 Vite 개발 서버에서만 제공합니다.
 const canSave = import.meta.env.DEV && ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
@@ -80,10 +96,11 @@ function cancelEdit() {
 
 // 개발 서버가 없는 미리보기에서도 좌표를 JSON 파일로 내려받아 프로젝트에 옮길 수 있습니다.
 function downloadPoints() {
-  const file = new Blob([JSON.stringify(points.value, null, 2)], { type: 'application/json' })
+  const data = { ...simulationData, origins: points.value }
+  const file = new Blob([JSON.stringify(data, null, 2) + '\n'], { type: 'application/json' })
   const link = document.createElement('a')
   link.href = URL.createObjectURL(file)
-  link.download = 'map-points.json'
+  link.download = 'simulation-data.json'
   link.click()
   URL.revokeObjectURL(link.href)
 }
@@ -96,7 +113,7 @@ onMounted(() => {
   area.scrollLeft = (area.scrollWidth - area.clientWidth) / 2
 })
 
-function addPoint(event) {
+function editPoint(event) {
   // 저장한 점을 보는 동안에는 지도를 눌러도 새 점이 생기지 않습니다.
   if (!editing.value || saving.value) return
 
@@ -107,12 +124,18 @@ function addPoint(event) {
   const ratioX = (event.clientX - rect.left) / rect.width
   const ratioY = (event.clientY - rect.top) / rect.height
 
-  // parking.json의 주차장과 같은 원본 이미지 좌표로 저장합니다.
-  // push는 기존 점을 지우지 않으므로 여러 지점을 연속으로 찍을 수 있습니다.
-  points.value.push({
+  // 주차장과 같은 원본 이미지 좌표로 저장합니다.
+  const coordinates = {
     x: bounds.left + ratioX * bounds.width,
     y: bounds.top + ratioY * bounds.height,
-  })
+  }
+  // 좌표만 교체해 출발지의 ID를 보존하고, 편집 취소용 원본도 유지합니다.
+  if (editOriginId.value) {
+    points.value = points.value.map(point =>
+      point.id === editOriginId.value ? { ...point, ...coordinates } : point)
+  } else {
+    points.value.push(coordinates)
+  }
 }
 
 // 원본 좌표를 지도 영역 안의 백분율로 바꿉니다.
@@ -127,7 +150,6 @@ function pointStyle(point) {
 </script>
 
 <template>
-  <!-- 엑셀 조사 자료는 parking-excel.json에서, 지도 정보와 예시 순위는 parking.json에서 읽습니다. -->
   <header id="map" class="site-header">
     <div class="container header-inner">
       <a class="brand" href="#map">
@@ -156,8 +178,8 @@ function pointStyle(point) {
       <div class="container">
         <p class="festival">2026 진주남강유등축제</p>
         <h1 id="title">주차장 추천 지도</h1>
-        <p v-if="!editing" class="intro">프로젝트에 저장한 위치를 초록색 점으로 표시합니다.</p>
-        <p v-else class="intro">지도에서 원하는 곳을 누르면 초록색 점이 하나씩 추가됩니다.</p>
+        <p v-if="!editing" class="intro">초록색 출발지를 선택하면 각 주차장까지의 차량 거리가 표시됩니다.</p>
+        <p v-else class="intro">지도 아래에서 편집할 지점을 고른 뒤 새 위치를 누르세요.</p>
       </div>
     </section>
 
@@ -174,7 +196,7 @@ function pointStyle(point) {
             </h2>
             <!-- 범례의 동그라미는 CSS로 그리며, 글자로도 각 색의 의미를 표시합니다. -->
             <ul class="legend" aria-label="지도 범례">
-              <li class="origin">찍은 점</li>
+              <li class="origin">출발지 후보</li>
               <li class="lot">주차장</li>
               <li class="castle">진주성</li>
             </ul>
@@ -183,37 +205,51 @@ function pointStyle(point) {
           <!-- ===== 점 찍기 시작 (HTML) ===== -->
           <!-- 클릭은 지도 안에서만 처리합니다. 아래 버튼을 눌러도 점이 추가되지 않습니다. -->
           <div ref="mapScroll" class="map-scroll">
-            <div class="map-window" :class="{ editable: editing && !saving }" @click="addPoint">
+            <div class="map-window" :class="{ editable: editing && !saving }" @click="editPoint">
               <img
                 class="map-image" src="./assets/Jinju_Parking_v2.png"
                 alt="진주성 주변 주차장 위치도. 번호별 이름은 전체 주차장 표에 있습니다."
               />
               <!-- 배열에 저장된 좌표마다 점을 하나씩 그립니다. -->
-              <span
-                v-for="(point, index) in points"
-                :key="index"
-                class="map-point"
-                :style="pointStyle(point)"
-                aria-hidden="true"
-              ></span>
+              <template v-for="(point, index) in points" :key="point.id || index">
+                <button v-if="point.id && !editing" type="button" class="map-point"
+                  :style="pointStyle(point)" :title="point.name" :aria-label="point.name"
+                  :aria-pressed="selectedOriginId === point.id" @click.stop="selectedOriginId = point.id"
+                ></button>
+                <span v-else
+                  class="map-point"
+                  :style="pointStyle(point)"
+                  :title="point.name"
+                  role="img"
+                  :aria-label="point.name || `출발지 후보 ${index + 1}번`"
+                ></span>
+              </template>
             </div>
           </div>
 
           <!-- 점 위치 저장과 고정 시작. 고정 상태에서는 편집 버튼만 보여 줍니다. -->
           <div class="point-tools">
-            <span role="status">
-              {{ editing ? '찍은 점' : '고정된 점' }} <strong>{{ points.length }}개</strong>
-            </span>
+            <label v-if="!editing">출발지
+              <select v-model="selectedOriginId">
+                <option value="">출발지 선택</option>
+                <option v-for="origin in origins" :key="origin.id" :value="origin.id">{{ origin.name }}</option>
+              </select>
+            </label>
             <template v-if="editing">
-              <!-- 실행 취소와 전체 지우기는 편집 중인 배열에만 적용됩니다. -->
-              <button type="button" :disabled="saving || !points.length" @click="points.pop()">
+              <label>편집할 지점
+                <select v-model="editOriginId" :disabled="saving">
+                  <option v-for="origin in origins" :key="origin.id" :value="origin.id">{{ origin.name }}</option>
+                  <option value="">추가 점 찍기</option>
+                </select>
+              </label>
+              <button type="button" :disabled="saving || points.at(-1)?.id || !hasExtraPoints" @click="points.pop()">
                 <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
                   <path d="M9 5 4 10l5 5M4 10h10a6 6 0 0 1 0 12" />
                 </svg>
-                마지막 점 취소
+                마지막 추가 점 취소
               </button>
-              <button type="button" :disabled="saving || !points.length" @click="points = []">
-                전체 지우기
+              <button type="button" :disabled="saving || !hasExtraPoints" @click="points = origins">
+                추가 점 지우기
               </button>
               <button v-if="savedPoints.length" type="button" :disabled="saving" @click="cancelEdit">
                 편집 취소
@@ -230,7 +266,7 @@ function pointStyle(point) {
                 좌표 파일 받기
               </button>
             </template>
-            <button v-else-if="canSave" type="button" @click="editing = true">위치 편집</button>
+            <button v-else-if="canSave" type="button" @click="startEdit">위치 편집</button>
           </div>
           <p v-if="saveError" class="point-error" role="alert">{{ saveError }}</p>
           <!-- 점 위치 저장과 고정 끝 -->
@@ -250,7 +286,7 @@ function pointStyle(point) {
           </div>
           <!-- ol은 순위를, dl 안의 dt와 dd는 항목 이름과 해당 값을 나타냅니다. -->
           <ol class="ranking">
-            <li v-for="({ lot, score, distanceKm, risk }, index) in recommendations" :key="lot.id">
+            <li v-for="({ lot, score, risk }, index) in recommendations" :key="lot.id">
               <div class="card-title">
                 <span class="rank">{{ index + 1 }}</span>
                 <h3>{{ lot.name }} <span class="code">{{ lot.id }}</span></h3>
@@ -262,7 +298,7 @@ function pointStyle(point) {
                 <span>총 {{ lot.capacity.toLocaleString('ko-KR') }}대</span>
               </div>
               <dl class="stats">
-                <div><dt>현재 위치에서</dt><dd>{{ distanceKm.toFixed(1) }} km</dd></div>
+                <div><dt>출발지에서 차량으로</dt><dd>{{ distanceLabel(lot.id) }}</dd></div>
                 <div><dt>진주성까지</dt><dd>{{ lot.castleKm }} km</dd></div>
                 <div><dt>만차 위험</dt><dd :class="risk === '낮음' ? 'low' : 'medium'">{{ risk }}</dd></div>
               </dl>
@@ -278,7 +314,7 @@ function pointStyle(point) {
         </svg>
         <span>
           <template v-if="editing && canSave">‘저장 후 고정’을 누르면 다음 실행에서도 같은 위치에 점이 표시됩니다.</template>
-          <template v-else-if="editing">받은 파일을 프로젝트의 src/data/map-points.json에 덮어쓰고 다시 빌드하세요.</template>
+          <template v-else-if="editing">내려받은 자료를 src/data/simulation-data.json에 저장하고 다시 빌드하세요.</template>
           <template v-else-if="canSave">‘위치 편집’을 누르면 저장된 점을 수정할 수 있습니다.</template>
           추천 순위와 점수, 만차 위험은 예시입니다.
         </span>
@@ -301,7 +337,7 @@ function pointStyle(point) {
             <thead>
               <tr>
                 <th scope="col">번호</th><th scope="col">주차장명</th>
-                <th scope="col">요금</th><th scope="col">진주성까지</th>
+                <th scope="col">요금</th><th scope="col">출발지에서 차량으로</th><th scope="col">진주성까지</th>
                 <th scope="col">셔틀버스</th><th scope="col">주차 대수</th>
               </tr>
             </thead>
@@ -311,6 +347,7 @@ function pointStyle(point) {
                 <th scope="row">{{ lot.id }}</th>
                 <td>{{ lot.name }}</td>
                 <td>{{ lot.fee }}</td>
+                <td>{{ distanceLabel(lot.id) }}</td>
                 <td>{{ lot.castleKm }} km</td>
                 <td>{{ lot.shuttle }}</td>
                 <td>{{ lot.capacity.toLocaleString('ko-KR') }}대</td>
@@ -577,12 +614,19 @@ h2 .icon, .top-three, .score, .code, .count {
   border-radius: 50%;
   background: #00a984;
   box-shadow: 0 1px 2px #003f4344;
-  pointer-events: none;
 }
 
-/* 가장 최근에 추가한 점은 연한 바깥쪽 원으로 표시합니다. */
-.editable .map-point:last-child {
-  box-shadow: 0 0 0 2px #00a98438, 0 1px 2px #003f4344;
+/* 선택한 출발지에 테두리를 추가하고 작은 점 주변도 누를 수 있게 합니다. */
+.map-point[aria-pressed="true"] {
+  outline: 3px solid #00624e;
+  outline-offset: 2px;
+}
+
+button.map-point::after {
+  content: '';
+  position: absolute;
+  inset: -9px;
+  border-radius: 50%;
 }
 
 /* 점 개수와 편집 버튼을 지도 밖에 두어 지도 가장자리도 클릭할 수 있습니다. */

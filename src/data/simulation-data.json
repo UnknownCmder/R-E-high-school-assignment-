@@ -1,0 +1,608 @@
+{
+  "_map": "──────── 지도 ──────── 원본 이미지의 범위, 진주성과 주차장의 픽셀 좌표",
+  "mapData": {
+    "source": {
+      "image": "Jinju_Parking_v2.png",
+      "note": "지도에서 읽은 이름과 좌표를 주차장 번호로 연결합니다."
+    },
+    "map": {
+      "width": 3120,
+      "height": 1920,
+      "bounds": {
+        "left": 0,
+        "top": 150,
+        "width": 2396,
+        "height": 1644
+      },
+      "castle": {
+        "name": "진주성",
+        "x": 1170,
+        "y": 482
+      }
+    },
+    "fields": {
+      "x": "원본 이미지 왼쪽 끝에서 주차장 점 중심까지의 가로 픽셀 수",
+      "y": "원본 이미지 위쪽 끝에서 주차장 점 중심까지의 세로 픽셀 수"
+    },
+    "locations": {
+      "P1": {
+        "name": "윙스타워",
+        "x": 1788,
+        "y": 880
+      },
+      "P2": {
+        "name": "KNN 서부경남 본부",
+        "x": 1884,
+        "y": 676
+      },
+      "P3": {
+        "name": "진주종합경기장",
+        "x": 1900,
+        "y": 604
+      },
+      "P4": {
+        "name": "농산물도매시장",
+        "x": 1774,
+        "y": 166
+      },
+      "P5": {
+        "name": "초전공원",
+        "x": 1766,
+        "y": 250
+      },
+      "P6": {
+        "name": "진주실내체육관",
+        "x": 1760,
+        "y": 206
+      },
+      "P7": {
+        "name": "진주역 임시주차장",
+        "x": 1662,
+        "y": 1102
+      },
+      "P8": {
+        "name": "진주공설운동장 1",
+        "x": 1008,
+        "y": 510
+      },
+      "P9": {
+        "name": "진주공설운동장 2",
+        "x": 988,
+        "y": 474
+      },
+      "P10": {
+        "name": "신안동 복합스포츠타운",
+        "x": 1022,
+        "y": 468
+      },
+      "P11": {
+        "name": "공설운동장 서편",
+        "x": 964,
+        "y": 502
+      },
+      "P12": {
+        "name": "공설운동장 동편",
+        "x": 1046,
+        "y": 504
+      },
+      "P13": {
+        "name": "남가람체육공원",
+        "x": 934,
+        "y": 516
+      },
+      "P14": {
+        "name": "판문천수변공원 앞",
+        "x": 804,
+        "y": 932
+      },
+      "P15": {
+        "name": "평거동 우수저류시설",
+        "x": 928,
+        "y": 836
+      },
+      "P16": {
+        "name": "평거강변대로",
+        "x": 862,
+        "y": 910
+      },
+      "P17": {
+        "name": "정촌면 남진주현대서비스",
+        "x": 1404,
+        "y": 1636
+      },
+      "P18": {
+        "name": "나불천 복개도로",
+        "x": 1092,
+        "y": 458
+      },
+      "P19": {
+        "name": "진주시청",
+        "x": 1530,
+        "y": 646
+      },
+      "P20": {
+        "name": "청락원",
+        "x": 1596,
+        "y": 488
+      },
+      "P21": {
+        "name": "모덕체육공원",
+        "x": 1636,
+        "y": 480
+      },
+      "P22": {
+        "name": "진주교육지원청",
+        "x": 1166,
+        "y": 446
+      },
+      "P23": {
+        "name": "중안지구 공영주차타워",
+        "x": 1184,
+        "y": 442
+      },
+      "P24": {
+        "name": "진주대첩역사공원",
+        "x": 1218,
+        "y": 482
+      },
+      "P25": {
+        "name": "인사동 공영주차장",
+        "x": 1126,
+        "y": 428
+      }
+    }
+  },
+  "_origins": "──────── 출발지 ──────── 지도에서 위치를 옮겨도 거리 조회용 ID는 유지합니다.",
+  "origins": [
+    {
+      "id": "gajwa-apartment",
+      "name": "진주 가좌주공 2차 아파트",
+      "excelColumnName": "진주 가좌주공 2차아파트",
+      "x": 1559.7745622672203,
+      "y": 935.714553111839
+    },
+    {
+      "id": "gnu-gajwa",
+      "name": "경상국립대학교 가좌캠퍼스",
+      "excelColumnName": "경대가좌",
+      "x": 1412.0696091442271,
+      "y": 1070.2912494150678
+    },
+    {
+      "id": "gnu-naedong",
+      "name": "경상국립대학교 내동캠퍼스",
+      "excelColumnName": "경대내동",
+      "x": 1179.0240164390598,
+      "y": 994.7970051474028
+    },
+    {
+      "id": "jinju-bus-terminal",
+      "name": "진주 고속버스 터미널",
+      "excelColumnName": "고속버스터미널",
+      "x": 1336.5759664369193,
+      "y": 679.6905942910622
+    },
+    {
+      "id": "jinju-education-university",
+      "name": "진주 교육대학교",
+      "excelColumnName": "진주 교대",
+      "x": 995.2134081082238,
+      "y": 548.3962564342537
+    }
+  ],
+  "_driving": "──────── 차량 거리 ──────── 캠퍼스.xlsx의 출발지 ID별 P1~P25 거리. 1단위는 100m입니다.",
+  "drivingDistances": {
+    "metersPerUnit": 100,
+    "distances": {
+      "gajwa-apartment": {
+        "P1": 20,
+        "P2": 44,
+        "P3": 46,
+        "P4": 71,
+        "P5": 64,
+        "P6": 70,
+        "P7": 23,
+        "P8": 62,
+        "P9": 63,
+        "P10": 62,
+        "P11": 63,
+        "P12": 62,
+        "P13": 67,
+        "P14": 98,
+        "P15": 80,
+        "P16": 81,
+        "P17": 69,
+        "P18": 56,
+        "P19": 36,
+        "P20": 27,
+        "P21": 38,
+        "P22": 49,
+        "P23": 47,
+        "P24": 43,
+        "P25": 53
+      },
+      "gnu-gajwa": {
+        "P1": 26,
+        "P2": 51,
+        "P3": 54,
+        "P4": 83,
+        "P5": 76,
+        "P6": 81,
+        "P7": 22,
+        "P8": 80,
+        "P9": 79,
+        "P10": 79,
+        "P11": 80,
+        "P12": 78,
+        "P13": 81,
+        "P14": 71,
+        "P15": 60,
+        "P16": 61,
+        "P17": 55,
+        "P18": 73,
+        "P19": 45,
+        "P20": 50,
+        "P21": 47,
+        "P22": 63,
+        "P23": 61,
+        "P24": 56,
+        "P25": 73
+      },
+      "gnu-naedong": {
+        "P1": 52,
+        "P2": 78,
+        "P3": 81,
+        "P4": 170,
+        "P5": 100,
+        "P6": 180,
+        "P7": 42,
+        "P8": 54,
+        "P9": 53,
+        "P10": 53,
+        "P11": 54,
+        "P12": 53,
+        "P13": 62,
+        "P14": 51,
+        "P15": 32,
+        "P16": 33,
+        "P17": 75,
+        "P18": 53,
+        "P19": 71,
+        "P20": 76,
+        "P21": 74,
+        "P22": 67,
+        "P23": 65,
+        "P24": 62,
+        "P25": 54
+      },
+      "jinju-bus-terminal": {
+        "P1": 52,
+        "P2": 43,
+        "P3": 44,
+        "P4": 69,
+        "P5": 63,
+        "P6": 68,
+        "P7": 46,
+        "P8": 37,
+        "P9": 38,
+        "P10": 37,
+        "P11": 37,
+        "P12": 36,
+        "P13": 43,
+        "P14": 66,
+        "P15": 47,
+        "P16": 48,
+        "P17": 93,
+        "P18": 27,
+        "P19": 14,
+        "P20": 20,
+        "P21": 17,
+        "P22": 24,
+        "P23": 23,
+        "P24": 18,
+        "P25": 28
+      },
+      "jinju-education-university": {
+        "P1": 84,
+        "P2": 76,
+        "P3": 77,
+        "P4": 75,
+        "P5": 79,
+        "P6": 77,
+        "P7": 70,
+        "P8": 4,
+        "P9": 5,
+        "P10": 4,
+        "P11": 5,
+        "P12": 4,
+        "P13": 10,
+        "P14": 48,
+        "P15": 30,
+        "P16": 31,
+        "P17": 120,
+        "P18": 4,
+        "P19": 45,
+        "P20": 44,
+        "P21": 41,
+        "P22": 17,
+        "P23": 16,
+        "P24": 16,
+        "P25": 9
+      }
+    }
+  },
+  "_survey": "──────── 주차장 조사 자료 ──────── 진주성까지의 거리, 셔틀 노선, 요금, 수용 대수",
+  "parkingSurvey": {
+    "source": {
+      "workbook": "R&2.xlsx",
+      "note": "주차장 자료는 A2~F26, 셔틀버스 노선은 A30~B36에서 가져왔습니다.",
+      "sheetNoteB27": "(500 미터마다 점찍기)"
+    },
+    "metersPerUnit": 100,
+    "fields": {
+      "id": "A열 주차장 번호. mapData.locations에서 같은 번호의 이름과 좌표를 찾습니다.",
+      "castleDistanceUnits": "B열 원래 값. 1단위는 100m로 설정하며, 이 값에 metersPerUnit을 곱하면 m입니다.",
+      "hasShuttle": "C열 1은 운행(true), 0은 미운행(false)입니다.",
+      "route": "D열 셔틀 번호입니다. 미운행 표시 x는 null로 저장합니다.",
+      "isPaid": "E열 1은 유료(true), 0은 무료(false)입니다.",
+      "capacity": "F열 전체 주차 가능 대수입니다.",
+      "shuttleRoutes": "A30~B36에 적힌 순서입니다. 실제 운행 방향은 별도로 표시되어 있지 않습니다."
+    },
+    "parkingLots": [
+      {
+        "id": "P1",
+        "castleDistanceUnits": 66,
+        "hasShuttle": true,
+        "route": 1,
+        "isPaid": false,
+        "capacity": 1433
+      },
+      {
+        "id": "P2",
+        "castleDistanceUnits": 65,
+        "hasShuttle": true,
+        "route": 2,
+        "isPaid": false,
+        "capacity": 588
+      },
+      {
+        "id": "P3",
+        "castleDistanceUnits": 60,
+        "hasShuttle": true,
+        "route": 2,
+        "isPaid": false,
+        "capacity": 774
+      },
+      {
+        "id": "P4",
+        "castleDistanceUnits": 68,
+        "hasShuttle": true,
+        "route": 3,
+        "isPaid": false,
+        "capacity": 719
+      },
+      {
+        "id": "P5",
+        "castleDistanceUnits": 70,
+        "hasShuttle": true,
+        "route": 3,
+        "isPaid": false,
+        "capacity": 189
+      },
+      {
+        "id": "P6",
+        "castleDistanceUnits": 72,
+        "hasShuttle": true,
+        "route": 3,
+        "isPaid": false,
+        "capacity": 133
+      },
+      {
+        "id": "P7",
+        "castleDistanceUnits": 77,
+        "hasShuttle": true,
+        "route": 4,
+        "isPaid": false,
+        "capacity": 1200
+      },
+      {
+        "id": "P8",
+        "castleDistanceUnits": 13,
+        "hasShuttle": true,
+        "route": 5,
+        "isPaid": false,
+        "capacity": 600
+      },
+      {
+        "id": "P9",
+        "castleDistanceUnits": 14,
+        "hasShuttle": true,
+        "route": 5,
+        "isPaid": false,
+        "capacity": 500
+      },
+      {
+        "id": "P10",
+        "castleDistanceUnits": 14,
+        "hasShuttle": true,
+        "route": 5,
+        "isPaid": false,
+        "capacity": 201
+      },
+      {
+        "id": "P11",
+        "castleDistanceUnits": 14,
+        "hasShuttle": true,
+        "route": 5,
+        "isPaid": false,
+        "capacity": 40
+      },
+      {
+        "id": "P12",
+        "castleDistanceUnits": 13,
+        "hasShuttle": true,
+        "route": 5,
+        "isPaid": false,
+        "capacity": 100
+      },
+      {
+        "id": "P13",
+        "castleDistanceUnits": 20,
+        "hasShuttle": true,
+        "route": 5,
+        "isPaid": false,
+        "capacity": 80
+      },
+      {
+        "id": "P14",
+        "castleDistanceUnits": 42,
+        "hasShuttle": true,
+        "route": 6,
+        "isPaid": false,
+        "capacity": 400
+      },
+      {
+        "id": "P15",
+        "castleDistanceUnits": 41,
+        "hasShuttle": true,
+        "route": 6,
+        "isPaid": false,
+        "capacity": 76
+      },
+      {
+        "id": "P16",
+        "castleDistanceUnits": 40,
+        "hasShuttle": true,
+        "route": 6,
+        "isPaid": false,
+        "capacity": 250
+      },
+      {
+        "id": "P17",
+        "castleDistanceUnits": 110,
+        "hasShuttle": true,
+        "route": 7,
+        "isPaid": false,
+        "capacity": 850
+      },
+      {
+        "id": "P18",
+        "castleDistanceUnits": 8,
+        "hasShuttle": false,
+        "route": null,
+        "isPaid": false,
+        "capacity": 398
+      },
+      {
+        "id": "P19",
+        "castleDistanceUnits": 30,
+        "hasShuttle": false,
+        "route": null,
+        "isPaid": false,
+        "capacity": 692
+      },
+      {
+        "id": "P20",
+        "castleDistanceUnits": 27,
+        "hasShuttle": false,
+        "route": null,
+        "isPaid": false,
+        "capacity": 20
+      },
+      {
+        "id": "P21",
+        "castleDistanceUnits": 24,
+        "hasShuttle": false,
+        "route": null,
+        "isPaid": false,
+        "capacity": 220
+      },
+      {
+        "id": "P22",
+        "castleDistanceUnits": 4,
+        "hasShuttle": false,
+        "route": null,
+        "isPaid": true,
+        "capacity": 94
+      },
+      {
+        "id": "P23",
+        "castleDistanceUnits": 5,
+        "hasShuttle": false,
+        "route": null,
+        "isPaid": true,
+        "capacity": 218
+      },
+      {
+        "id": "P24",
+        "castleDistanceUnits": 6,
+        "hasShuttle": false,
+        "route": null,
+        "isPaid": true,
+        "capacity": 149
+      },
+      {
+        "id": "P25",
+        "castleDistanceUnits": 6,
+        "hasShuttle": false,
+        "route": null,
+        "isPaid": false,
+        "capacity": 74
+      }
+    ],
+    "shuttleRoutes": {
+      "1": [
+        "P1"
+      ],
+      "2": [
+        "P2",
+        "P3"
+      ],
+      "3": [
+        "P4",
+        "P5",
+        "P6"
+      ],
+      "4": [
+        "P7"
+      ],
+      "5": [
+        "P8",
+        "P9",
+        "P10",
+        "P11",
+        "P12",
+        "P13"
+      ],
+      "6": [
+        "P14",
+        "P15",
+        "P16"
+      ],
+      "7": [
+        "P17"
+      ]
+    }
+  },
+  "_samples": "──────── 화면 예시 ──────── 예시 순위, 점수, 거리(km), 만차 위험",
+  "sampleRecommendations": [
+    {
+      "id": "P8",
+      "score": 94,
+      "distanceKm": 3.2,
+      "risk": "낮음"
+    },
+    {
+      "id": "P19",
+      "score": 89,
+      "distanceKm": 2.5,
+      "risk": "낮음"
+    },
+    {
+      "id": "P3",
+      "score": 85,
+      "distanceKm": 5.6,
+      "risk": "보통"
+    }
+  ]
+}

@@ -1,9 +1,11 @@
 <script setup>
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { getDrivingDistanceKm } from './data/driving-distance.js'
 import simulationData from './data/simulation-data.json'
+import { useFindPark } from './components/FindPark.js'
 
 const { map, origins: initialPoints } = simulationData
+const { weight, dist_able_walk, bestParklots, getMinWeightParking } = useFindPark()
 
 // ===== 엑셀 자료 연결 시작 =====
 // 엑셀의 주차장 번호(id)를 기준으로 지도에서 읽은 이름과 좌표를 연결합니다.
@@ -44,6 +46,26 @@ const editOriginId = ref('')
 // origins[i]의 거리표는 distToPark[i]입니다. 뒤에 추가한 점에는 거리표가 없습니다.
 const origins = computed(() => points.value.slice(0, simulationData.distToPark.length))
 const hasExtraPoints = computed(() => points.value.length > origins.value.length)
+
+// 출발지를 선택하면 가중치 계산 결과의 주차장 번호 순서대로 표를 재배열합니다.
+watch(selectedOriginId, (originId) => {
+  const originIndex = Number(originId)
+  if (originId === '' || !Number.isInteger(originIndex) || originIndex < 0) {
+    bestParklots.value = []
+    return
+  }
+
+  getMinWeightParking(originIndex)
+}, { immediate: true })
+
+const displayedParkingLots = computed(() => {
+  if (bestParklots.value.length === 0) return parkingLots
+
+  const parkingLotsById = new Map(parkingLots.map((lot) => [lot.id, lot]))
+  return bestParklots.value
+    .map(([parkingId]) => parkingLotsById.get(parkingId))
+    .filter((lot) => lot !== undefined)
+})
 
 function distanceLabel(parkingId) {
   const km = getDrivingDistanceKm(selectedOriginId.value, parkingId)
@@ -312,7 +334,7 @@ function pointStyle(point) {
             </thead>
             <!-- 엑셀 자료 한 행마다 표의 한 줄을 만듭니다. Vue가 각 줄을 구별할 수 있도록 주차장 번호를 키로 씁니다. -->
             <tbody>
-              <tr v-for="lot in parkingLots" :key="lot.id">
+              <tr v-for="lot in displayedParkingLots" :key="lot.id">
                 <th scope="row">{{ lot.id }}</th>
                 <td>{{ lot.name }}</td>
                 <td>{{ lot.fee }}</td>

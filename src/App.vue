@@ -6,6 +6,15 @@ import { useFindPark } from './components/FindPark.js'
 
 const { map, origins: initialPoints } = simulationData
 const { weight, dist_able_walk, bestParklots, getMinWeightParking } = useFindPark()
+const DEFAULT_WEIGHT = {
+  dist_park: 0.3,
+  dist_palace: 0.2,
+  cnt_available_parking: 0.1,
+  cost: 0.1,
+  congestion: 0.2,
+  shuttle_pass: 0.1,
+}
+const DEFAULT_WALK_DISTANCE_METERS = 800
 const weightDraft = ref({ ...weight.value })
 const walkDistanceMeters = ref(dist_able_walk.value * 100)
 const weightSaveError = ref('')
@@ -54,6 +63,12 @@ const hasExtraPoints = computed(() => points.value.length > origins.value.length
 function openWeightSettings() {
   weightDraft.value = { ...weight.value }
   walkDistanceMeters.value = dist_able_walk.value * 100
+  weightSaveError.value = ''
+}
+
+function resetWeightSettings() {
+  weightDraft.value = { ...DEFAULT_WEIGHT }
+  walkDistanceMeters.value = DEFAULT_WALK_DISTANCE_METERS
   weightSaveError.value = ''
 }
 
@@ -383,12 +398,12 @@ function pointStyle(point) {
               <tr>
                 <th scope="col">번호</th><th scope="col">주차장명</th>
                 <th scope="col">요금</th><th scope="col">출발지에서 주차장까지</th><th scope="col">진주성까지</th>
-                <th scope="col">셔틀버스</th><th scope="col">주차 대수</th>
+                <th scope="col">셔틀버스</th><th scope="col">주차 대수</th><th scope="col">총점</th>
               </tr>
             </thead>
             <!-- 엑셀 자료 한 행마다 표의 한 줄을 만듭니다. Vue가 각 줄을 구별할 수 있도록 주차장 번호를 키로 씁니다. -->
             <tbody>
-              <tr v-for="lot in displayedParkingLots" :key="lot.id">
+              <tr v-for="(lot, index) in displayedParkingLots" :key="lot.id">
                 <th scope="row">{{ lot.id }}</th>
                 <td>{{ lot.name }}</td>
                 <td>{{ lot.fee }}</td>
@@ -396,6 +411,7 @@ function pointStyle(point) {
                 <td>{{ lot.castleKm }} km</td>
                 <td>{{ lot.shuttle }}</td>
                 <td>{{ lot.capacity.toLocaleString('ko-KR') }}대</td>
+                <td>{{ bestParklots[index] ? ((1 - bestParklots[index][1]) * 100).toFixed(3) : '—' }}</td>
               </tr>
             </tbody>
           </table>
@@ -433,7 +449,10 @@ function pointStyle(point) {
         <input v-model.number="walkDistanceMeters" type="number" min="0" step="1" required />
       </label>
       <p v-if="weightSaveError" class="weight-error" role="alert">{{ weightSaveError }}</p>
-      <button class="weight-save" type="submit">저장</button>
+      <div class="weight-actions">
+        <button class="weight-reset" type="button" @click="resetWeightSettings">초기화</button>
+        <button class="weight-save" type="submit">저장</button>
+      </div>
     </form>
   </section>
 </template>
@@ -898,6 +917,28 @@ caption {
   font: inherit;
   font-weight: 700;
   cursor: pointer;
+}
+
+.weight-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.weight-reset {
+  padding: 9px 16px;
+  border: 1px solid #cbd6e5;
+  border-radius: 8px;
+  background: white;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.weight-actions .weight-save {
+  margin-top: 0;
 }
 
 /* 화면 너비에 맞게 제목 옆의 배경 그림을 조정합니다. */

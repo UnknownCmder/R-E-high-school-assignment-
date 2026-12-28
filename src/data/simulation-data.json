@@ -168,7 +168,7 @@
       "y": 548.3962564342537
     }
   ],
-  "drivingDistances": [
+  "distToPark": [
     {
       "P1": 20,
       "P2": 44,

@@ -12,34 +12,35 @@ function isMapPoint(point, bounds) {
     && point.y >= bounds.top && point.y <= bounds.top + bounds.height
 }
 
-// 고정 출발지는 좌표만 옮깁니다. ID가 없던 버전에서 보낸 점은 엑셀 열 이름으로 연결합니다.
+// 거리표의 각 행은 같은 순번의 고정 출발지에 대응합니다.
 function prepareCoordinates(points, data) {
-  const { bounds } = data.mapData.map
-  const origins = data.origins.filter(point => point.id)
-  if (!Array.isArray(points) || !points.every(point => isMapPoint(point, bounds))) return null
-  const foundIds = new Set()
+  const { bounds } = data.map
+  if (!Array.isArray(points) || points.length < data.distToPark.length) return null
+
   const coordinates = []
   for (const point of points) {
-    const { id, x, y, name, excelColumnName } = point
-    const origin = id === undefined
-      ? origins.find((entry) => entry.excelColumnName === excelColumnName)
-      : origins.find((entry) => entry.id === id)
+    if (!point) return null
+    const { x, y } = point
 
-    if (origin) {
-      if (foundIds.has(origin.id)) return null
-      foundIds.add(origin.id)
+    if (coordinates.length < data.distToPark.length) {
+      // 순서가 바뀐 요청은 거절하고 원래 출발지의 좌표만 교체합니다.
+      const origin = data.origins[coordinates.length]
+      if (!origin || point.name !== origin.name) return null
+
+      // 아직 찍지 않은 출발지는 빈칸으로 유지합니다. 기존 좌표는 지울 수 없습니다.
+      if (origin.x === null && origin.y === null && x === null && y === null) {
+        coordinates.push(origin)
+        continue
+      }
+      if (!isMapPoint(point, bounds)) return null
       coordinates.push({ ...origin, x, y })
     } else {
-      if (id !== undefined) return null
-      // 지도 편집 중에 추가한 일반 점도 기존 방식으로 저장합니다.
-      coordinates.push({
-        x, y,
-        name: typeof name === 'string' ? name : undefined,
-        excelColumnName: typeof excelColumnName === 'string' ? excelColumnName : undefined,
-      })
+      // 추가 점에는 이름과 거리표가 없으며 고정 출발지 뒤에만 저장합니다.
+      if (point.name !== undefined || !isMapPoint(point, bounds)) return null
+      coordinates.push({ x, y })
     }
   }
-  return foundIds.size === origins.length ? coordinates : null
+  return coordinates
 }
 
 export default function mapPointsPlugin() {
@@ -64,6 +65,8 @@ export default function mapPointsPlugin() {
         // 좌표 목록을 모두 받은 뒤 검증합니다. 잘못된 요청은 기존 파일을 변경하지 않습니다.
         let points
         try {
+          // 한글 출발지 이름이 여러 조각으로 나뉘어도 온전히 읽습니다.
+          req.setEncoding('utf8')
           let body = ''
           for await (const chunk of req) {
             body += chunk

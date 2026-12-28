@@ -9,7 +9,7 @@ import mapPointsPlugin from './vite-map-points.js'
 export default defineConfig({
   plugins: [
     vue(),
-    // 개발 화면에서 저장한 지도 좌표를 src/data/map-points.json에 씁니다.
+    // 개발 화면에서 저장한 지도 좌표를 src/data/simulation-data.json에 씁니다.
     mapPointsPlugin(),
     vueDevTools(),
   ],

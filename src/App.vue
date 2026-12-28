@@ -3,31 +3,24 @@ import { computed, onMounted, ref } from 'vue'
 import { getDrivingDistanceKm } from './data/driving-distance.js'
 import simulationData from './data/simulation-data.json'
 
-const { mapData, origins: initialPoints, parkingSurvey: excel, sampleRecommendations } = simulationData
-const { map, locations } = mapData
+const { map, origins: initialPoints } = simulationData
 
 // ===== 엑셀 자료 연결 시작 =====
 // 엑셀의 주차장 번호(id)를 기준으로 지도에서 읽은 이름과 좌표를 연결합니다.
-// 표와 추천 카드가 같은 값을 표시하도록 단위 변환과 표시 문구를 여기서 한 번만 만듭니다.
-const parkingLots = excel.parkingLots.map((row) => ({
-  ...locations[row.id],
+// 표에서 사용할 요금, 셔틀, 진주성 거리 표시를 준비합니다.
+const parkingLots = simulationData.parkingLots.map((row) => ({
+  ...simulationData.parkLoc[row.id],
   ...row,
   fee: row.isPaid ? '유료' : '무료',
   shuttle: row.hasShuttle ? `${row.route}번` : '미운행',
-  // 엑셀 B열 값에 단위당 미터 수를 곱한 뒤 km로 바꿉니다.
-  castleKm: (row.castleDistanceUnits * excel.metersPerUnit / 1000).toFixed(1),
+  // 진주성까지의 거리 원값은 hm 단위입니다. 10으로 나누면 km입니다.
+  castleKm: Number.isFinite(row.castleDistanceUnits)
+    ? (row.castleDistanceUnits / 10).toFixed(1)
+    : '—',
 }))
 
 // 주차장 수와 총 수용 대수는 엑셀 자료가 바뀔 때 함께 갱신됩니다.
 const totalCapacity = parkingLots.reduce((sum, lot) => sum + lot.capacity, 0)
-
-// 추천 계산 전까지는 예시 순서를 유지하고, 요금과 셔틀 등은 실제 주차장 자료에서 읽습니다.
-const recommendations = sampleRecommendations
-  .map((sample) => ({
-    ...sample,
-    lot: parkingLots.find((lot) => lot.id === sample.id),
-  }))
-  .filter((sample) => sample.lot)
 // ===== 엑셀 자료 연결 끝 =====
 
 // ===== 점 찍기 시작 (JavaScript) =====
@@ -44,10 +37,13 @@ const points = ref([...initialPoints])
 const editing = ref(initialPoints.length === 0)
 const saving = ref(false)
 const saveError = ref('')
+// 출발지 번호는 배열 인덱스입니다. 첫 출발지(0)와 미선택('')을 구분합니다.
 const selectedOriginId = ref('')
 const editOriginId = ref('')
-const origins = computed(() => points.value.filter(point => point.id))
-const hasExtraPoints = computed(() => points.value.some(point => !point.id))
+
+// origins[i]의 거리표는 distToPark[i]입니다. 뒤에 추가한 점에는 거리표가 없습니다.
+const origins = computed(() => points.value.slice(0, simulationData.distToPark.length))
+const hasExtraPoints = computed(() => points.value.length > origins.value.length)
 
 function distanceLabel(parkingId) {
   const km = getDrivingDistanceKm(selectedOriginId.value, parkingId)
@@ -55,7 +51,10 @@ function distanceLabel(parkingId) {
 }
 
 function startEdit() {
-  editOriginId.value = selectedOriginId.value || origins.value[0]?.id || ''
+  editOriginId.value = selectedOriginId.value
+  if (editOriginId.value === '' && origins.value.length > 0) {
+    editOriginId.value = 0
+  }
   editing.value = true
 }
 
@@ -129,10 +128,9 @@ function editPoint(event) {
     x: bounds.left + ratioX * bounds.width,
     y: bounds.top + ratioY * bounds.height,
   }
-  // 좌표만 교체해 출발지의 ID를 보존하고, 편집 취소용 원본도 유지합니다.
-  if (editOriginId.value) {
-    points.value = points.value.map(point =>
-      point.id === editOriginId.value ? { ...point, ...coordinates } : point)
+  // 같은 순번의 점만 교체해 거리표의 순서와 편집 취소용 원본을 유지합니다.
+  if (editOriginId.value !== '') {
+    points.value[editOriginId.value] = { ...points.value[editOriginId.value], ...coordinates }
   } else {
     points.value.push(coordinates)
   }
@@ -160,7 +158,6 @@ function pointStyle(point) {
       <nav aria-label="주요 메뉴">
         <!-- href와 같은 id가 있는 영역으로 브라우저가 직접 이동합니다. -->
         <a href="#map">추천 지도</a>
-        <a href="#parking-list">전체 주차장</a>
         <button type="button" popovertarget="criteria">
           <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
             <path d="M4 7h4m4 0h8M4 17h8m4 0h4" />
@@ -178,43 +175,43 @@ function pointStyle(point) {
       <div class="container">
         <p class="festival">2026 진주남강유등축제</p>
         <h1 id="title">주차장 추천 지도</h1>
-        <p v-if="!editing" class="intro">초록색 출발지를 선택하면 각 주차장까지의 차량 거리가 표시됩니다.</p>
+        <p v-if="!editing" class="intro">초록색 출발지를 선택하면 아래 표에 각 주차장까지의 차량 거리가 표시됩니다.</p>
         <p v-else class="intro">지도 아래에서 편집할 지점을 고른 뒤 새 위치를 누르세요.</p>
       </div>
     </section>
 
     <div class="container content">
-      <div class="dashboard">
-        <!-- 지도에 표시된 번호는 엑셀에 기록된 주차장 번호와 같습니다. -->
-        <section class="map-panel" aria-labelledby="map-title">
-          <div class="section-head">
-            <h2 id="map-title">
-              <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
-                <path d="m2 6 6-3 8 3 6-3v15l-6 3-8-3-6 3ZM8 3v15m8-12v15" />
-              </svg>
-              주차장 위치
-            </h2>
-            <!-- 범례의 동그라미는 CSS로 그리며, 글자로도 각 색의 의미를 표시합니다. -->
-            <ul class="legend" aria-label="지도 범례">
-              <li class="origin">출발지 후보</li>
-              <li class="lot">주차장</li>
-              <li class="castle">진주성</li>
-            </ul>
-          </div>
+      <!-- 지도에 표시된 번호는 엑셀에 기록된 주차장 번호와 같습니다. -->
+      <section class="map-panel" aria-labelledby="map-title">
+        <div class="section-head">
+          <h2 id="map-title">
+            <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
+              <path d="m2 6 6-3 8 3 6-3v15l-6 3-8-3-6 3ZM8 3v15m8-12v15" />
+            </svg>
+            주차장 위치
+          </h2>
+          <!-- 범례의 동그라미는 CSS로 그리며, 글자로도 각 색의 의미를 표시합니다. -->
+          <ul class="legend" aria-label="지도 범례">
+            <li class="origin">출발지 후보</li>
+            <li class="lot">주차장</li>
+            <li class="castle">진주성</li>
+          </ul>
+        </div>
 
-          <!-- ===== 점 찍기 시작 (HTML) ===== -->
-          <!-- 클릭은 지도 안에서만 처리합니다. 아래 버튼을 눌러도 점이 추가되지 않습니다. -->
-          <div ref="mapScroll" class="map-scroll">
-            <div class="map-window" :class="{ editable: editing && !saving }" @click="editPoint">
-              <img
-                class="map-image" src="./assets/Jinju_Parking_v2.png"
-                alt="진주성 주변 주차장 위치도. 번호별 이름은 전체 주차장 표에 있습니다."
-              />
-              <!-- 배열에 저장된 좌표마다 점을 하나씩 그립니다. -->
-              <template v-for="(point, index) in points" :key="point.id || index">
-                <button v-if="point.id && !editing" type="button" class="map-point"
+        <!-- ===== 점 찍기 시작 (HTML) ===== -->
+        <!-- 클릭은 지도 안에서만 처리합니다. 아래 버튼을 눌러도 점이 추가되지 않습니다. -->
+        <div ref="mapScroll" class="map-scroll">
+          <div class="map-window" :class="{ editable: editing && !saving }" @click="editPoint">
+            <img
+              class="map-image" src="./assets/Jinju_Parking_v2.png"
+              alt="진주성 주변 주차장 위치도. 번호별 이름은 전체 주차장 표에 있습니다."
+            />
+            <!-- 좌표가 비어 있는 출발지는 편집 목록에서 위치를 지정한 뒤 표시합니다. -->
+            <template v-for="(point, index) in points" :key="index">
+              <template v-if="Number.isFinite(point.x) && Number.isFinite(point.y)">
+                <button v-if="index < origins.length && !editing" type="button" class="map-point"
                   :style="pointStyle(point)" :title="point.name" :aria-label="point.name"
-                  :aria-pressed="selectedOriginId === point.id" @click.stop="selectedOriginId = point.id"
+                  :aria-pressed="selectedOriginId === index" @click.stop="selectedOriginId = index"
                 ></button>
                 <span v-else
                   class="map-point"
@@ -224,90 +221,62 @@ function pointStyle(point) {
                   :aria-label="point.name || `출발지 후보 ${index + 1}번`"
                 ></span>
               </template>
-            </div>
+            </template>
           </div>
+        </div>
 
-          <!-- 점 위치 저장과 고정 시작. 고정 상태에서는 편집 버튼만 보여 줍니다. -->
-          <div class="point-tools">
-            <label v-if="!editing">출발지
-              <select v-model="selectedOriginId">
-                <option value="">출발지 선택</option>
-                <option v-for="origin in origins" :key="origin.id" :value="origin.id">{{ origin.name }}</option>
+        <!-- 점 위치 저장과 고정 시작. 고정 상태에서는 편집 버튼만 보여 줍니다. -->
+        <div class="point-tools">
+          <label v-if="!editing">출발지
+            <select v-model="selectedOriginId">
+              <option value="">출발지 선택</option>
+              <option v-for="origin in origins" :key="origin.name" :value="origins.indexOf(origin)"
+                :disabled="origin.x === null || origin.y === null">
+                {{ origin.name }}{{ origin.x === null || origin.y === null ? ' (위치 미지정)' : '' }}
+              </option>
+            </select>
+          </label>
+          <template v-if="editing">
+            <label>편집할 지점
+              <select v-model="editOriginId" :disabled="saving">
+                <option v-for="origin in origins" :key="origin.name" :value="origins.indexOf(origin)">
+                  {{ origin.name }}{{ origin.x === null || origin.y === null ? ' (위치 미지정)' : '' }}
+                </option>
+                <option value="">추가 점 찍기</option>
               </select>
             </label>
-            <template v-if="editing">
-              <label>편집할 지점
-                <select v-model="editOriginId" :disabled="saving">
-                  <option v-for="origin in origins" :key="origin.id" :value="origin.id">{{ origin.name }}</option>
-                  <option value="">추가 점 찍기</option>
-                </select>
-              </label>
-              <button type="button" :disabled="saving || points.at(-1)?.id || !hasExtraPoints" @click="points.pop()">
-                <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
-                  <path d="M9 5 4 10l5 5M4 10h10a6 6 0 0 1 0 12" />
-                </svg>
-                마지막 추가 점 취소
-              </button>
-              <button type="button" :disabled="saving || !hasExtraPoints" @click="points = origins">
-                추가 점 지우기
-              </button>
-              <button v-if="savedPoints.length" type="button" :disabled="saving" @click="cancelEdit">
-                편집 취소
-              </button>
-              <button
-                v-if="canSave" type="button" class="save-points"
-                :disabled="saving || (!points.length && !savedPoints.length)" @click="savePoints"
-              >
-                {{ saving ? '저장 중…' : !points.length && savedPoints.length ? '삭제 내용 저장' : '저장 후 고정' }}
-              </button>
-              <button
-                v-else type="button" class="save-points" :disabled="!points.length" @click="downloadPoints"
-              >
-                좌표 파일 받기
-              </button>
-            </template>
-            <button v-else-if="canSave" type="button" @click="startEdit">위치 편집</button>
-          </div>
-          <p v-if="saveError" class="point-error" role="alert">{{ saveError }}</p>
-          <!-- 점 위치 저장과 고정 끝 -->
-          <!-- ===== 점 찍기 끝 (HTML) ===== -->
-        </section>
-
-        <!-- 점수 계산을 연결하기 전에는 예시 추천 순서로 주차장 정보를 보여 줍니다. -->
-        <section class="results" aria-labelledby="results-title">
-          <div class="section-head">
-            <h2 id="results-title">
+            <button type="button" :disabled="saving || !hasExtraPoints" @click="points.pop()">
               <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
-                <path d="M9 4c1 6 2 8 8 9-6 1-7 3-8 9-1-6-2-8-8-9 6-1 7-3 8-9ZM18 2v6m-3-3h6m-2 12v4m-2-2h4" />
+                <path d="M9 5 4 10l5 5M4 10h10a6 6 0 0 1 0 12" />
               </svg>
-              추천 주차장 <span class="top-three">TOP {{ recommendations.length }}</span>
-            </h2>
-            <span class="sample">예시 화면</span>
-          </div>
-          <!-- ol은 순위를, dl 안의 dt와 dd는 항목 이름과 해당 값을 나타냅니다. -->
-          <ol class="ranking">
-            <li v-for="({ lot, score, risk }, index) in recommendations" :key="lot.id">
-              <div class="card-title">
-                <span class="rank">{{ index + 1 }}</span>
-                <h3>{{ lot.name }} <span class="code">{{ lot.id }}</span></h3>
-                <strong class="score" :aria-label="`추천 점수 ${score}점`">{{ score }}<small>점</small></strong>
-              </div>
-              <div class="features">
-                <span :class="{ free: !lot.isPaid }">{{ lot.fee }}</span>
-                <span>셔틀 {{ lot.shuttle }}</span>
-                <span>총 {{ lot.capacity.toLocaleString('ko-KR') }}대</span>
-              </div>
-              <dl class="stats">
-                <div><dt>출발지에서 차량으로</dt><dd>{{ distanceLabel(lot.id) }}</dd></div>
-                <div><dt>진주성까지</dt><dd>{{ lot.castleKm }} km</dd></div>
-                <div><dt>만차 위험</dt><dd :class="risk === '낮음' ? 'low' : 'medium'">{{ risk }}</dd></div>
-              </dl>
-            </li>
-          </ol>
-        </section>
-      </div>
+              마지막 추가 점 취소
+            </button>
+            <button type="button" :disabled="saving || !hasExtraPoints" @click="points = origins">
+              추가 점 지우기
+            </button>
+            <button v-if="savedPoints.length" type="button" :disabled="saving" @click="cancelEdit">
+              편집 취소
+            </button>
+            <button
+              v-if="canSave" type="button" class="save-points"
+              :disabled="saving || (!points.length && !savedPoints.length)" @click="savePoints"
+            >
+              {{ saving ? '저장 중…' : !points.length && savedPoints.length ? '삭제 내용 저장' : '저장 후 고정' }}
+            </button>
+            <button
+              v-else type="button" class="save-points" :disabled="!points.length" @click="downloadPoints"
+            >
+              좌표 파일 받기
+            </button>
+          </template>
+          <button v-else-if="canSave" type="button" @click="startEdit">위치 편집</button>
+        </div>
+        <p v-if="saveError" class="point-error" role="alert">{{ saveError }}</p>
+        <!-- 점 위치 저장과 고정 끝 -->
+        <!-- ===== 점 찍기 끝 (HTML) ===== -->
+      </section>
 
-      <!-- 아직 실시간 주차 정보와 연결되지 않았다는 점을 결과 바로 아래에 안내합니다. -->
+      <!-- 개발 화면에서는 좌표 편집 방법을 안내합니다. -->
       <p class="notice">
         <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
           <circle cx="12" cy="12" r="9" /><path d="M12 11v5m0-9v.5" />
@@ -316,7 +285,7 @@ function pointStyle(point) {
           <template v-if="editing && canSave">‘저장 후 고정’을 누르면 다음 실행에서도 같은 위치에 점이 표시됩니다.</template>
           <template v-else-if="editing">내려받은 자료를 src/data/simulation-data.json에 저장하고 다시 빌드하세요.</template>
           <template v-else-if="canSave">‘위치 편집’을 누르면 저장된 점을 수정할 수 있습니다.</template>
-          추천 순위와 점수, 만차 위험은 예시입니다.
+          <template v-else>차량 거리는 미리 조사한 자료를 기준으로 표시합니다.</template>
         </span>
       </p>
 
@@ -333,7 +302,7 @@ function pointStyle(point) {
         <!-- 작은 화면에서는 표 안에서만 가로로 스크롤됩니다. 첫 번째 열은 고정됩니다. -->
         <div class="table-scroll" tabindex="0" role="region" aria-label="주차장 전체 자료">
           <table>
-            <caption>진주성까지의 거리는 엑셀 B열의 값에 {{ excel.metersPerUnit }}m를 곱해 km로 표시했습니다.</caption>
+            <caption>진주성까지의 거리는 엑셀 B열의 값(1단위 100m)을 km로 환산했습니다.</caption>
             <thead>
               <tr>
                 <th scope="col">번호</th><th scope="col">주차장명</th>
@@ -380,10 +349,10 @@ function pointStyle(point) {
       <div><dt>도착 시 만차 위험</dt><dd>낮을수록 유리</dd></div>
     </dl>
     <div class="formula">
-      <h3>만차 위험도 계산 예시</h3>
+      <h3>만차 위험도 계산 방법</h3>
       <strong>R = min(1, D × k ÷ S)</strong>
       <p>D는 현재 위치부터 주차장까지의 거리(km), k는 1km 이동 중 줄어드는 예상 자리 수, S는 혼잡도를 반영한 남은 자리 수입니다.</p>
-      <p>남은 자리가 0대라면 만차 위험도는 100%입니다.</p>
+      <p>남은 자리가 0대인 주차장은 위험도를 계산하기 전에 추천 대상에서 제외합니다.</p>
     </div>
   </section>
 </template>
@@ -406,19 +375,19 @@ function pointStyle(point) {
   stroke-linejoin: round;
 }
 
-/* 상단 메뉴는 페이지 안의 두 영역과 추천 기준 안내창을 연결합니다. */
+/* 상단 메뉴에서 지도와 추천 기준 안내창을 엽니다. */
 .site-header {
   background: white;
   border-bottom: 1px solid var(--line);
 }
 
-.header-inner, nav, .section-head, .card-title, .factors > div {
+.header-inner, nav, .section-head, .factors > div {
   display: flex;
   align-items: center;
   justify-content: space-between;
 }
 
-.brand, nav button, h2, .festival, .legend, .legend li, .features, .notice {
+.brand, nav button, h2, .festival, .legend, .legend li, .notice {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -443,11 +412,6 @@ nav a {
   place-items: center;
   height: 100%;
   border-block: 3px solid transparent;
-}
-
-/* :target은 주소의 # 뒤에 있는 id를 가리킵니다. 선택한 메뉴에 파란 밑줄을 표시합니다. */
-#app:not(:has(#parking-list:target)) a[href="#map"]:not(.brand),
-#app:has(#parking-list:target) a[href="#parking-list"] {
   color: var(--blue);
   border-bottom-color: currentColor;
   font-weight: 750;
@@ -498,18 +462,11 @@ h1 {
   color: #485e79;
 }
 
-/* 지도는 남는 너비를 차지하고, 추천 영역은 긴 이름이 들어갈 최소 너비를 확보합니다. */
 .content {
   padding-block: 26px 60px;
 }
 
-.dashboard {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) max(34%, 365px);
-  gap: 24px;
-}
-
-.map-panel, .ranking li, .table-scroll, [popover] {
+.map-panel, .table-scroll, [popover] {
   border: 1px solid var(--line);
   border-radius: 18px;
   background: white;
@@ -527,7 +484,7 @@ h2 {
   letter-spacing: -0.055em;
 }
 
-h2 .icon, .top-three, .score, .code, .count {
+h2 .icon {
   color: var(--blue);
 }
 
@@ -535,7 +492,6 @@ h2 .icon, .top-three, .score, .code, .count {
 .map-panel {
   position: relative;
   overflow: hidden;
-  align-self: start;
 }
 
 .map-panel .section-head {
@@ -554,7 +510,7 @@ h2 .icon, .top-three, .score, .code, .count {
   gap: 6px;
 }
 
-.legend li::before, .stats dd[class]::before {
+.legend li::before {
   content: "";
   display: inline-block;
   width: 9px;
@@ -586,7 +542,7 @@ h2 .icon, .top-three, .score, .code, .count {
   cursor: crosshair;
 }
 
-/* 한 열로 배치되는 작은 화면에서만 지도의 가로 폭을 최소 700px로 유지합니다. */
+/* 작은 화면에서도 지도 안의 글자를 읽을 수 있도록 최소 너비를 유지합니다. */
 @media (max-width: 1060px) {
   .map-window { min-width: 700px; }
 }
@@ -684,145 +640,11 @@ button.map-point::after {
 }
 /* ===== 점 찍기 끝 (CSS) ===== */
 
-/* 오른쪽 추천 카드 세 개는 지도와 같은 높이를 나누어 사용합니다. */
-.results {
-  display: flex;
-  flex-direction: column;
-}
-
-.results .section-head {
-  min-height: 45px;
-  padding-bottom: 13px;
-}
-
-.top-three {
-  font-size: 17px;
-  letter-spacing: -0.02em;
-  font-weight: 800;
-}
-
-.sample, .features span, .count {
-  font-size: 13px;
-  font-weight: 600;
-  padding: 3px 9px;
-  border-radius: 6px;
-  color: #536479;
-  background: #eef2f7;
-}
-
-.sample {
-  border: 1px solid #dfe6ef;
-  background: white;
-}
-
-.ranking {
-  display: grid;
-  flex: 1;
-  gap: 13px;
-  grid-template-rows: repeat(3, 1fr);
-}
-
-.ranking li {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  padding: 17px 21px;
-  gap: 10px;
-}
-
-/* 첫 카드만 파란 테두리와 옅은 배경을 사용해 1순위를 강조합니다. */
-.ranking li:first-child {
-  background: #f1f6ff;
-  border-color: #3475f4;
-  box-shadow: inset 0 0 0 0.5px #3475f4;
-}
-
-.card-title {
-  gap: 10px;
-  line-height: 1.25;
-}
-
-.rank {
-  display: grid;
-  place-items: center;
-  width: 27px;
-  height: 27px;
-  border-radius: 50%;
-  font-weight: 800;
-  background: #e9eef6;
-  color: #50627c;
-}
-
-.ranking li:first-child .rank {
-  color: white;
-  background: var(--blue);
-}
-
 h3 {
   font-size: 18px;
   letter-spacing: -0.05em;
   font-weight: 740;
 }
-
-.code {
-  margin-left: 3px;
-  font-size: 15px;
-  letter-spacing: 0;
-}
-
-.score {
-  margin-left: auto;
-  font-size: 26px;
-  font-weight: 800;
-}
-
-.score small {
-  font-size: 15px;
-  margin-left: 2px;
-}
-
-.features {
-  gap: 6px;
-}
-
-.features .free {
-  background: #dcf6ee;
-  color: #00795e;
-}
-
-/* 폭이 같은 세 칸에 거리와 위험을 나눠 표시합니다. 색상과 글자를 함께 사용합니다. */
-.stats {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  border-top: 1px solid var(--line);
-  padding-top: 12px;
-  text-align: center;
-}
-
-.stats div + div {
-  border-left: 1px solid var(--line);
-}
-
-.stats dt {
-  color: var(--muted);
-  font-size: 13px;
-}
-
-.stats dd {
-  font-size: 17px;
-  font-weight: 730;
-  margin-top: 2px;
-}
-
-.stats dd[class]::before {
-  margin: 0 6px 2px 0;
-  background: currentColor;
-  width: 8px;
-  height: 8px;
-}
-
-.low { color: var(--green); }
-.medium { color: #b66900; }
 
 .notice {
   margin: 15px 0 29px;
@@ -836,6 +658,10 @@ h3 {
 }
 
 .count {
+  font-size: 13px;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: 6px;
   color: var(--blue);
   background: #e6efff;
 }
@@ -941,21 +767,14 @@ caption {
   margin-top: 8px;
 }
 
-/* 중간 크기 노트북에서는 카드의 여백과 그림의 폭을 줄여 지도를 볼 공간을 확보합니다. */
+/* 화면 너비에 맞게 제목 옆의 배경 그림을 조정합니다. */
 @media (max-width: 1240px) {
   .hero { background-size: 61% auto; }
-  .dashboard { gap: 18px; }
-  .ranking li { padding: 13px 16px; gap: 7px; }
-  .stats { padding-top: 9px; }
 }
 
-/* 태블릿부터 지도 아래로 추천 목록을 내립니다. */
 @media (max-width: 1060px) {
-  .dashboard { grid-template-columns: minmax(0, 1fr); }
   .hero { background-size: 57% auto; }
   .intro { max-width: 45%; font-size: 15px; }
-  .results .section-head { padding: 4px 0 12px; }
-  .ranking li { padding: 16px 20px; gap: 10px; }
 }
 
 /* 휴대폰에서는 서비스 이름과 메뉴를 두 줄로 분리하고 배경 그림을 제목 아래에 배치합니다. */
@@ -974,12 +793,7 @@ caption {
   .map-panel .section-head { flex-wrap: wrap; padding: 12px; min-height: 52px; }
   .legend { font-size: 12px; gap: 8px; }
   .legend li { gap: 4px; }
-  .ranking li { padding: 14px; }
-  .card-title { gap: 6px; }
-  .score { font-size: 22px; }
   h3 { font-size: 16px; }
-  .stats dt { font-size: 12px; }
-  .stats dd { font-size: 15px; }
   .notice { font-size: 13px; margin-bottom: 20px; }
   th, td { padding: 12px 15px; }
   [popover] { padding: 8px 16px 16px; }

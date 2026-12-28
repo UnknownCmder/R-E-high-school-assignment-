@@ -166,6 +166,16 @@
       "name": "진주 교육대학교",
       "x": 995.2134081082238,
       "y": 548.3962564342537
+    },
+    {
+      "name": "진주 상동 서봉 아파트",
+      "x": null,
+      "y": null
+    },
+    {
+      "name": "명신고등학교",
+      "x": null,
+      "y": null
     }
   ],
   "distToPark": [
@@ -303,6 +313,60 @@
       "P23": 16,
       "P24": 16,
       "P25": 9
+    },
+    {
+      "P1": null,
+      "P2": null,
+      "P3": null,
+      "P4": null,
+      "P5": null,
+      "P6": null,
+      "P7": null,
+      "P8": null,
+      "P9": null,
+      "P10": null,
+      "P11": null,
+      "P12": null,
+      "P13": null,
+      "P14": null,
+      "P15": null,
+      "P16": null,
+      "P17": null,
+      "P18": null,
+      "P19": null,
+      "P20": null,
+      "P21": null,
+      "P22": null,
+      "P23": null,
+      "P24": null,
+      "P25": null
+    },
+    {
+      "P1": null,
+      "P2": null,
+      "P3": null,
+      "P4": null,
+      "P5": null,
+      "P6": null,
+      "P7": null,
+      "P8": null,
+      "P9": null,
+      "P10": null,
+      "P11": null,
+      "P12": null,
+      "P13": null,
+      "P14": null,
+      "P15": null,
+      "P16": null,
+      "P17": null,
+      "P18": null,
+      "P19": null,
+      "P20": null,
+      "P21": null,
+      "P22": null,
+      "P23": null,
+      "P24": null,
+      "P25": null
     }
   ],
   "parkingLots": [

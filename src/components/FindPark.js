@@ -61,9 +61,10 @@ for (const id in congestion.value) {
     congestion.value[id] = 1 - (congestion.value[id] / max_congestion.value);
 }
 for (const shuttle in data.shuttleRoutes) { // 셔틀버스 노선별 통과 주차장 수 저장
-    for (let pass = 0; pass < data.shuttleRoutes[shuttle].length; pass++) {
-        cnt_shuttle_pass.value[data.shuttleRoutes[shuttle][pass]] = pass;
-        isShuttle.value[data.shuttleRoutes[shuttle][pass]] = true;
+    let shuttleCnt = data.shuttleRoutes[shuttle].length
+    for (let i = 1; i <= shuttleCnt; i++) {
+        cnt_shuttle_pass.value[data.shuttleRoutes[shuttle][i]] = shuttleCnt - i;
+        isShuttle.value[data.shuttleRoutes[shuttle][i]] = true;
     }
     max_cnt_shuttle_pass.value = Math.max(max_cnt_shuttle_pass.value, data.shuttleRoutes[shuttle].length - 1);
 }

@@ -6,6 +6,10 @@ import { useFindPark } from './components/FindPark.js'
 
 const { map, origins: initialPoints } = simulationData
 const { weight, dist_able_walk, bestParklots, getMinWeightParking } = useFindPark()
+const weightDraft = ref({ ...weight.value })
+const walkDistanceMeters = ref(dist_able_walk.value * 100)
+const weightSaveError = ref('')
+const weightPopover = ref(null)
 
 // ===== 엑셀 자료 연결 시작 =====
 // 엑셀의 주차장 번호(id)를 기준으로 지도에서 읽은 이름과 좌표를 연결합니다.
@@ -46,6 +50,45 @@ const editOriginId = ref('')
 // origins[i]의 거리표는 distToPark[i]입니다. 뒤에 추가한 점에는 거리표가 없습니다.
 const origins = computed(() => points.value.slice(0, simulationData.distToPark.length))
 const hasExtraPoints = computed(() => points.value.length > origins.value.length)
+
+function openWeightSettings() {
+  weightDraft.value = { ...weight.value }
+  walkDistanceMeters.value = dist_able_walk.value * 100
+  weightSaveError.value = ''
+}
+
+function saveWeights() {
+  const values = Object.values(weightDraft.value)
+  const totalWeight = values.reduce((sum, value) => sum + value, 0)
+  const allWeightsValid = values.every((value) => Number.isFinite(value) && value >= 0 && value <= 1)
+
+  if (!allWeightsValid) {
+    weightSaveError.value = '가중치는 0~1 사이의 숫자로 입력하고, 합계를 1로 맞춰 주세요.'
+    return
+  }
+
+  if (Math.abs(totalWeight - 1) > 1e-9) {
+    weightSaveError.value = '가중치의 합이 1이 되도록 입력해 주세요.'
+    return
+  }
+
+  if (!Number.isFinite(walkDistanceMeters.value) || walkDistanceMeters.value < 0) {
+    weightSaveError.value = '걸어갈 수 있는 거리는 0 이상의 숫자로 입력해 주세요.'
+    return
+  }
+
+  weight.value = { ...weightDraft.value }
+  // 입력은 m, 추천 계산과 비교할 때는 거리표와 같은 hm(100m) 단위로 저장합니다.
+  dist_able_walk.value = walkDistanceMeters.value / 100
+  weightSaveError.value = ''
+
+  const originIndex = Number(selectedOriginId.value)
+  if (selectedOriginId.value !== '' && Number.isInteger(originIndex) && originIndex >= 0) {
+    getMinWeightParking(originIndex)
+  }
+
+  weightPopover.value?.hidePopover()
+}
 
 // 출발지를 선택하면 가중치 계산 결과의 주차장 번호 순서대로 표를 재배열합니다.
 watch(selectedOriginId, (originId) => {
@@ -178,14 +221,12 @@ function pointStyle(point) {
         진주 주차맵
       </a>
       <nav aria-label="주요 메뉴">
-        <!-- href와 같은 id가 있는 영역으로 브라우저가 직접 이동합니다. -->
-        <a href="#map">추천 지도</a>
-        <button type="button" popovertarget="criteria">
+        <button type="button" popovertarget="weight-settings" @click="openWeightSettings">
           <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
             <path d="M4 7h4m4 0h8M4 17h8m4 0h4" />
             <circle cx="10" cy="7" r="2.5" /><circle cx="14" cy="17" r="2.5" />
           </svg>
-          추천 기준
+          가중치 조정
         </button>
       </nav>
     </div>
@@ -331,14 +372,13 @@ function pointStyle(point) {
             <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
               <path d="M8 6h13M8 12h13M8 18h13M3 6h.5M3 12h.5M3 18h.5" />
             </svg>
-            순위별 추천 주차장 <span class="count">{{ parkingLots.length }}곳</span>
+            추천 주차장 <span class="count">{{ parkingLots.length }}곳</span>
           </h2>
           <span class="total">총 {{ totalCapacity.toLocaleString('ko-KR') }}대 수용</span>
         </div>
         <!-- 작은 화면에서는 표 안에서만 가로로 스크롤됩니다. 첫 번째 열은 고정됩니다. -->
         <div class="table-scroll" tabindex="0" role="region" aria-label="주차장 전체 자료">
           <table>
-            <caption>진주성까지의 거리는 엑셀 B열의 값(1단위 100m)을 km로 환산했습니다.</caption>
             <thead>
               <tr>
                 <th scope="col">번호</th><th scope="col">주차장명</th>
@@ -364,32 +404,37 @@ function pointStyle(point) {
     </div>
   </main>
 
-  <!--
-    popover와 popovertarget은 브라우저 기본 기능입니다. id를 연결하면 별도 스크립트 없이
-    버튼으로 열고 닫을 수 있으며 바깥쪽을 누르거나 Esc 키를 눌러도 닫힙니다.
-  -->
-  <!-- 가중치가 정해지기 전이므로 각 항목에서 유리한 조건과 만차 위험 산식만 설명합니다. -->
-  <section id="criteria" popover aria-labelledby="criteria-title">
-    <div class="section-head">
-      <h2 id="criteria-title">주차장 추천 기준</h2>
-      <button type="button" class="close" popovertarget="criteria" aria-label="추천 기준 닫기">×</button>
-    </div>
-    <dl class="factors">
-      <div><dt>주차 요금</dt><dd>무료</dd></div>
-      <div><dt>현재 위치에서 주차장까지</dt><dd>가까울수록 유리</dd></div>
-      <div><dt>주차장에서 진주성까지</dt><dd>가까울수록 유리</dd></div>
-      <div><dt>예상 혼잡도</dt><dd>낮을수록 유리</dd></div>
-      <div><dt>셔틀버스</dt><dd>운행</dd></div>
-      <div><dt>탑승 후 경유하는 주차장</dt><dd>적을수록 유리</dd></div>
-      <div><dt>전체 주차 가능 대수</dt><dd>많을수록 유리</dd></div>
-      <div><dt>도착 시 만차 위험</dt><dd>낮을수록 유리</dd></div>
-    </dl>
-    <div class="formula">
-      <h3>만차 위험도 계산 방법</h3>
-      <strong>R = min(1, D × k ÷ S)</strong>
-      <p>D는 현재 위치부터 주차장까지의 거리(km), k는 1km 이동 중 줄어드는 예상 자리 수, S는 혼잡도를 반영한 남은 자리 수입니다.</p>
-      <p>남은 자리가 0대인 주차장은 위험도를 계산하기 전에 추천 대상에서 제외합니다.</p>
-    </div>
+  <section id="weight-settings" ref="weightPopover" popover aria-labelledby="weight-settings-title">
+    <form class="weight-form" @submit.prevent="saveWeights">
+      <div class="section-head">
+        <h2 id="weight-settings-title">추천 가중치 조정</h2>
+        <button type="button" class="close" popovertarget="weight-settings" aria-label="가중치 조정 닫기">×</button>
+      </div>
+      <p class="weight-help">각 가중치를 0~1 사이로 입력하세요. 합계가 1일 때만 저장됩니다.</p>
+      <label>현재 위치에서 주차장까지
+        <input v-model.number="weightDraft.dist_park" type="number" min="0" max="1" step="0.01" required />
+      </label>
+      <label>주차장에서 진주성까지
+        <input v-model.number="weightDraft.dist_palace" type="number" min="0" max="1" step="0.01" required />
+      </label>
+      <label>주차 가능 대수
+        <input v-model.number="weightDraft.cnt_available_parking" type="number" min="0" max="1" step="0.01" required />
+      </label>
+      <label>주차 요금
+        <input v-model.number="weightDraft.cost" type="number" min="0" max="1" step="0.01" required />
+      </label>
+      <label>혼잡도
+        <input v-model.number="weightDraft.congestion" type="number" min="0" max="1" step="0.01" required />
+      </label>
+      <label>셔틀버스
+        <input v-model.number="weightDraft.shuttle_pass" type="number" min="0" max="1" step="0.01" required />
+      </label>
+      <label>걸어갈 수 있는 거리 (m)
+        <input v-model.number="walkDistanceMeters" type="number" min="0" step="1" required />
+      </label>
+      <p v-if="weightSaveError" class="weight-error" role="alert">{{ weightSaveError }}</p>
+      <button class="weight-save" type="submit">저장</button>
+    </form>
   </section>
 </template>
 
@@ -411,19 +456,19 @@ function pointStyle(point) {
   stroke-linejoin: round;
 }
 
-/* 상단 메뉴에서 지도와 추천 기준 안내창을 엽니다. */
+/* 상단 메뉴에서 가중치 조정 팝업을 엽니다. */
 .site-header {
   background: white;
   border-bottom: 1px solid var(--line);
 }
 
-.header-inner, nav, .section-head, .factors > div {
+.header-inner, nav, .section-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
 }
 
-.brand, nav button, h2, .festival, .legend, .legend li, .notice {
+.brand, nav button, h2, .festival, .legend, .legend li, .notice, .weight-save {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -579,7 +624,7 @@ h2 .icon {
 .rank-point {
   position: absolute;
   transform: translate(-50%, -50%);
-  width: 1.3%;
+  width: 2.6%;
   aspect-ratio: 1;
   display: grid;
   place-items: center;
@@ -587,7 +632,7 @@ h2 .icon {
   background: var(--dot);
   box-shadow: 0 0 0 1px white, 0 1px 4px #16264180;
   color: #171d2a;
-  font-size: clamp(8px, 0.85vw, 11px);
+  font-size: clamp(16px, 1.7vw, 22px);
   font-weight: 800;
   line-height: 1;
   pointer-events: none;
@@ -811,30 +856,48 @@ caption {
   line-height: 36px;
 }
 
-.factors > div {
-  padding: 10px 0;
-  border-top: 1px solid var(--line);
-  font-size: 14px;
-  gap: 10px;
-}
-
-.factors dd {
-  color: var(--blue);
-  font-weight: 650;
-}
-
-.formula {
-  background: #eff5ff;
-  margin-top: 12px;
-  padding: 18px;
-  border-radius: 10px;
-  line-height: 1.7;
-}
-
-.formula p {
+.weight-help {
   font-size: 14px;
   color: #4b627e;
-  margin-top: 8px;
+  margin: 12px 0;
+}
+
+.weight-form > label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 0;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+}
+
+.weight-form input {
+  width: 92px;
+  padding: 7px 8px;
+  border: 1px solid #cbd6e5;
+  border-radius: 7px;
+  color: var(--ink);
+  font: inherit;
+}
+
+.weight-error {
+  margin: 12px 0;
+  color: #b42338;
+  font-size: 14px;
+}
+
+.weight-save {
+  justify-content: center;
+  margin-top: 14px;
+  padding: 9px 16px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--blue);
+  color: white;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
 }
 
 /* 화면 너비에 맞게 제목 옆의 배경 그림을 조정합니다. */

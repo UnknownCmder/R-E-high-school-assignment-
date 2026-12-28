@@ -11,7 +11,7 @@ const cnt_available_parking = ref({});
 const isCost = ref({});
 const congestion = ref([]);
 const isShuttle = ref({});
-const dist_able_walk = ref(0); //입력 받기
+const dist_able_walk = ref(8); //입력 받기
 const cnt_shuttle_pass = ref({});
 
 

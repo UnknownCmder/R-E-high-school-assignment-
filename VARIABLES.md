@@ -191,6 +191,7 @@
 | `lot` | 지도와 조사 자료를 합친 주차장 한 곳 |
 | `point` / `origin` / `index` | 지도 점 / 고정 출발지 / 0부터 시작하는 배열 인덱스 |
 | `weightDraft` / `weightSaveError` / `weightPopover` | 팝업에서 편집 중인 가중치 복사본 / 유효성 오류 문구 / 팝업 요소 참조 |
+| `weightTotal` | 편집 중인 가중치의 합. 입력이 바뀌면 팝업에 소수점 둘째 자리까지 표시됩니다. |
 | `DEFAULT_WEIGHT` / `DEFAULT_WALK_DISTANCE_METERS` | 초기화에 쓰는 기본 가중치 / 기본 허용 도보 거리 800m |
 | `walkDistanceMeters` | 팝업에서 입력하는 허용 도보 거리(m). 저장 시 100으로 나눈 값이 `dist_able_walk`에 hm 단위로 들어갑니다. |
 | `openWeightSettings()` | 현재 `weight`를 편집용 초안으로 복사하고 저장 오류를 지웁니다. |

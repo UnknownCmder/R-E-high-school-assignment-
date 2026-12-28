@@ -16,12 +16,12 @@ const cnt_shuttle_pass = ref({});
 
 
 const weight = ref({ //가중치 (반드시 합이 1이 되도록 설정)
-    dist_park: 0.3, 
-    dist_palace: 0.2,
-    cnt_available_parking: 0.1, 
-    cost: 0.1,
-    congestion: 0.2, 
-    shuttle_pass: 0.1
+    dist_park: 0.35, 
+    dist_palace: 0.35,
+    cnt_available_parking: 0.15, 
+    cost: 0.05,
+    congestion: 0.05, 
+    shuttle_pass: 0.05
 });
 
 const max_dist_park = ref(0);
@@ -69,25 +69,25 @@ for (const shuttle in data.shuttleRoutes) { // 셔틀버스 노선별 통과 주
 }
 
 // 변수 초기화 확인용 출력
-// console.group('FindPark 변수 확인');
+console.group('FindPark 변수 확인');
 
-// console.log('진주성 좌표 palaceLoc:', palaceLoc.value);
-// console.log('현재 위치 후보 start_point:', start_point.value);
-// console.log('지역별 주차장 거리 dist_park:', dist_park.value);
-// console.log('주차장별 진주성 거리 dist_palace:', dist_palace.value);
-// console.log('주차장 좌표 parkLoc:', parkLoc.value);
-// console.log('주차장 수용 대수 cnt_available_parking:', cnt_available_parking.value);
-// console.log('주차장 유료 여부 isCost:', isCost.value);
-// console.log('주차장 혼잡도 congestion:', congestion.value);
-// console.log('가중치 weight:', weight.value);
+console.log('진주성 좌표 palaceLoc:', palaceLoc.value);
+console.log('현재 위치 후보 origins:', data.origins);
+console.log('지역별 주차장 거리 dist_park:', dist_park.value);
+console.log('주차장별 진주성 거리 dist_palace:', dist_palace.value);
+console.log('주차장 좌표 parkLoc:', parkLoc.value);
+console.log('주차장 수용 대수 cnt_available_parking:', cnt_available_parking.value);
+console.log('주차장 유료 여부 isCost:', isCost.value);
+console.log('주차장 혼잡도 congestion:', congestion.value);
+console.log('가중치 weight:', weight.value);
 
-// console.log('최대 지역-주차장 거리 max_dist_park:', max_dist_park.value);
-// console.log('최대 진주성 거리 max_dist_palace:', max_dist_palace.value);
-// console.log('최대 주차 가능 대수 max_available_parking:', max_available_parking.value);
-// console.log('최대 혼잡도 max_congestion:', max_congestion.value);
-// console.log('최대 셔틀버스 통과 주차장 수 max_cnt_shuttle_pass:', max_cnt_shuttle_pass.value);
+console.log('최대 지역-주차장 거리 max_dist_park:', max_dist_park.value);
+console.log('최대 진주성 거리 max_dist_palace:', max_dist_palace.value);
+console.log('최대 주차 가능 대수 max_available_parking:', max_available_parking.value);
+console.log('최대 혼잡도 max_congestion:', max_congestion.value);
+console.log('최대 셔틀버스 통과 주차장 수 max_cnt_shuttle_pass:', max_cnt_shuttle_pass.value);
 
-// console.groupEnd();
+console.groupEnd();
 
 function getMinWeightParking(start) { //start는 인덱스 값으로 저장
     bestParklots.value.length = 0; // 초기화

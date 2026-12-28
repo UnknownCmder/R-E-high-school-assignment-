@@ -16,6 +16,8 @@ const DEFAULT_WEIGHT = {
 }
 const DEFAULT_WALK_DISTANCE_METERS = 800
 const weightDraft = ref({ ...weight.value })
+const weightTotal = computed(() => Object.values(weightDraft.value)
+  .reduce((sum, value) => sum + (Number.isFinite(value) ? value : 0), 0))
 const walkDistanceMeters = ref(dist_able_walk.value * 100)
 const weightSaveError = ref('')
 const weightPopover = ref(null)
@@ -427,6 +429,7 @@ function pointStyle(point) {
         <button type="button" class="close" popovertarget="weight-settings" aria-label="가중치 조정 닫기">×</button>
       </div>
       <p class="weight-help">각 가중치를 0~1 사이로 입력하세요. 합계가 1일 때만 저장됩니다.</p>
+      <p class="weight-total" aria-live="polite">현재 가중치 합계: {{ weightTotal.toFixed(2) }}</p>
       <label>현재 위치에서 주차장까지
         <input v-model.number="weightDraft.dist_park" type="number" min="0" max="1" step="0.01" required />
       </label>
@@ -879,6 +882,13 @@ caption {
   font-size: 14px;
   color: #4b627e;
   margin: 12px 0;
+}
+
+.weight-total {
+  margin: 0 0 10px;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 700;
 }
 
 .weight-form > label {

@@ -19,7 +19,9 @@
 
 ### 현재 제공하는 정보
 
-출발지를 바꾸면 표의 차량 거리가 갱신됩니다. 표는 조사 자료 순서를 유지합니다. **추천 기준** 창은 연구 설계를 설명하며, 현재 앱은 점수나 순위를 계산하지 않습니다.
+출발지를 고르면 `getMinWeightParking(start)`가 해당 출발지 인덱스로 주차장별 가중합을 계산합니다. `bestParklots`에는 `[주차장 번호, 가중합]`이 들어가며, 현재 계산식에서는 가중합이 작을수록 순위가 높습니다.
+
+`displayedParkingLots`는 이 순서대로 정렬한 화면용 주차장 목록입니다. 지도와 범례는 표의 앞 세 곳을 1위 금색, 2위 은색, 3위 동색으로 표시합니다. 출발지 선택을 해제하면 순위 표시가 사라지고 표는 조사 자료 순서로 돌아갑니다. 위치 편집 중에도 순위 표시는 숨깁니다.
 
 ## 어떤 파일을 보면 되나요?
 
@@ -27,7 +29,8 @@
 |---|---|
 | 출발지 좌표, 거리표, 주차장 조사 자료 | [simulation-data.json](src/data/simulation-data.json) |
 | 거리 단위와 km 환산, 출발지별 조회 | [driving-distance.js](src/data/driving-distance.js) |
-| 지도 클릭, 표 표시, 위치 편집 | [App.vue](src/App.vue) |
+| 주차장별 가중합 계산과 정렬 | [FindPark.js](src/components/FindPark.js) |
+| 지도 클릭, 순위 표시, 위치 편집 | [App.vue](src/App.vue) |
 | 편집한 좌표를 파일에 저장하는 과정 | [vite-map-points.js](vite-map-points.js) |
 
 ## 변수와 함수 빠르게 찾기
@@ -159,7 +162,7 @@
 | 구역 | 주요 항목 |
 |---|---|
 | `map` | 원본 지도 크기 `width`, `height`와 표시 범위 `bounds`. `left`, `top`은 표시 범위의 시작 좌표입니다. 단위는 픽셀입니다. |
-| `map.castle` / `parkLoc` | 진주성과 주차장의 이름 `name`, 좌표 `x`, `y`. 주차장은 `parkLoc[row.id]`로 찾습니다. 현재 지도에서는 진주성과 주차장 표시가 PNG에 포함되어 있고, `App.vue`가 별도로 그리는 점은 `points` 배열의 점입니다. |
+| `map.castle` / `parkLoc` | 진주성과 주차장의 이름 `name`, 좌표 `x`, `y`. 주차장은 `parkLoc[row.id]`로 찾습니다. 진주성과 파란 주차장 점은 PNG에 포함되어 있습니다. `App.vue`는 `pointStyle(point)`로 출발지 점을 배치하고 `pointStyle(lot)`으로 추천 주차장 점을 덧그립니다. |
 | `origins` | 고정 출발지는 이름 `name`과 좌표 `x`, `y`를 가집니다. 추가 점은 `x`와 `y`만 가집니다. |
 | `distToPark` | 출발지 순서대로 저장한 차량 거리표 배열. 각 행의 키는 주차장 번호이고 값은 거리(hm) 또는 `null`(미입력)입니다. |
 | `parkingLots` | 주차장 번호 `id`, 진주성까지의 거리 원값 `castleDistanceUnits`, 셔틀 운행 여부 `hasShuttle`, 노선 번호 `route`, 유료 여부 `isPaid`, 최대 주차 대수 `capacity`. 미운행 노선 번호는 `null`입니다. |

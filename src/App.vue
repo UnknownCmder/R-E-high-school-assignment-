@@ -197,7 +197,7 @@ function pointStyle(point) {
       <div class="container">
         <p class="festival">2026 진주남강유등축제</p>
         <h1 id="title">주차장 추천 지도</h1>
-        <p v-if="!editing" class="intro">초록색 출발지를 선택하면 아래 표에 각 주차장까지의 차량 거리가 표시됩니다.</p>
+        <p v-if="!editing" class="intro">초록색 출발지를 선택하면 지도에 추천 주차장 1~3위가 표시되고 아래 표에서 차량 거리를 확인할 수 있습니다.</p>
         <p v-else class="intro">지도 아래에서 편집할 지점을 고른 뒤 새 위치를 누르세요.</p>
       </div>
     </section>
@@ -212,7 +212,13 @@ function pointStyle(point) {
             </svg>
             주차장 위치
           </h2>
-          <!-- 범례의 동그라미는 CSS로 그리며, 글자로도 각 색의 의미를 표시합니다. -->
+          <!-- 출발지를 선택하면 표와 같은 순서로 상위 세 곳의 번호를 안내합니다. -->
+          <ol v-if="!editing && bestParklots.length" class="legend" aria-label="추천 주차장 순위">
+            <li v-for="(lot, index) in displayedParkingLots.slice(0, 3)" :key="lot.id"
+              :data-rank="index + 1" :title="lot.name">
+              {{ index + 1 }}위 {{ lot.id }}
+            </li>
+          </ol>
           <ul class="legend" aria-label="지도 범례">
             <li class="origin">출발지 후보</li>
             <li class="lot">주차장</li>
@@ -243,6 +249,14 @@ function pointStyle(point) {
                   :aria-label="point.name || `출발지 후보 ${index + 1}번`"
                 ></span>
               </template>
+            </template>
+
+            <!-- 원본 지도에 그려진 파란 주차장 점 위에 순위별 색을 덧씌웁니다. -->
+            <template v-if="!editing && bestParklots.length">
+              <span v-for="(lot, index) in displayedParkingLots.slice(0, 3)" :key="lot.id"
+                class="rank-point" :data-rank="index + 1" :style="pointStyle(lot)" aria-hidden="true">
+                {{ index + 1 }}
+              </span>
             </template>
           </div>
         </div>
@@ -317,7 +331,7 @@ function pointStyle(point) {
             <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
               <path d="M8 6h13M8 12h13M8 18h13M3 6h.5M3 12h.5M3 18h.5" />
             </svg>
-            전체 주차장 <span class="count">{{ parkingLots.length }}곳</span>
+            순위별 추천 주차장 <span class="count">{{ parkingLots.length }}곳</span>
           </h2>
           <span class="total">총 {{ totalCapacity.toLocaleString('ko-KR') }}대 수용</span>
         </div>
@@ -328,7 +342,7 @@ function pointStyle(point) {
             <thead>
               <tr>
                 <th scope="col">번호</th><th scope="col">주차장명</th>
-                <th scope="col">요금</th><th scope="col">출발지에서 차량으로</th><th scope="col">진주성까지</th>
+                <th scope="col">요금</th><th scope="col">출발지에서 주차장까지</th><th scope="col">진주성까지</th>
                 <th scope="col">셔틀버스</th><th scope="col">주차 대수</th>
               </tr>
             </thead>
@@ -517,7 +531,8 @@ h2 .icon {
 }
 
 .map-panel .section-head {
-  padding: 0 22px;
+  flex-wrap: wrap;
+  padding: 10px 22px;
   border-bottom: 1px solid var(--line);
 }
 
@@ -544,6 +559,39 @@ h2 .icon {
 .origin { --dot: #00a984; }
 .lot { --dot: #1557b9; }
 .castle { --dot: #dc2540; }
+
+/* 지도와 범례가 같은 금·은·동 색상을 사용합니다. */
+.map-panel [data-rank="1"] { --dot: #ffcf22; }
+.map-panel [data-rank="2"] { --dot: #bdcad8; }
+.map-panel [data-rank="3"] { --dot: #d78a49; }
+
+.legend li[data-rank] {
+  font-weight: 750;
+}
+
+.legend li[data-rank]::before {
+  width: 12px;
+  height: 12px;
+  box-shadow: inset 0 0 0 1px #16264126;
+}
+
+/* 가까운 주차장끼리 겹치지 않도록 지도 너비에 비례해 표시합니다. */
+.rank-point {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 1.3%;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--dot);
+  box-shadow: 0 0 0 1px white, 0 1px 4px #16264180;
+  color: #171d2a;
+  font-size: clamp(8px, 0.85vw, 11px);
+  font-weight: 800;
+  line-height: 1;
+  pointer-events: none;
+}
 
 /* ===== 점 찍기 시작 (CSS) ===== */
 /* 휴대폰에서도 지도의 글자를 읽을 수 있도록 지도 안에서 가로 스크롤을 허용합니다. */
@@ -583,7 +631,7 @@ h2 .icon {
    이미 찍은 점 위를 눌러도 지도에서 클릭을 받을 수 있게 합니다. */
 .map-point {
   /* 이 값 하나로 흰색 테두리를 포함한 점의 지름을 조절합니다. */
-  --point-size: 8px;
+  --point-size: 16px;
   position: absolute;
   transform: translate(-50%, -50%);
   width: var(--point-size);

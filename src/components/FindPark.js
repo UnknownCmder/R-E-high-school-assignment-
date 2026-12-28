@@ -10,6 +10,7 @@ const parkLoc = ref({})
 const cnt_available_parking = ref({});
 const isCost = ref({});
 const congestion = ref([]);
+const isShuttle = ref({});
 const dist_able_walk = ref(0); //입력 받기
 const cnt_shuttle_pass = ref({});
 
@@ -62,6 +63,7 @@ for (const id in congestion.value) {
 for (const shuttle in data.shuttleRoutes) { // 셔틀버스 노선별 통과 주차장 수 저장
     for (let pass = 0; pass < data.shuttleRoutes[shuttle].length; pass++) {
         cnt_shuttle_pass.value[data.shuttleRoutes[shuttle][pass]] = pass;
+        isShuttle.value[data.shuttleRoutes[shuttle][pass]] = true;
     }
     max_cnt_shuttle_pass.value = Math.max(max_cnt_shuttle_pass.value, data.shuttleRoutes[shuttle].length - 1);
 }
@@ -96,13 +98,14 @@ function getMinWeightParking(start) { //start는 인덱스 값으로 저장
         bestParklots.value[idx] = [id, 
         (dist_park.value[start][id] / max_dist_park.value) * weight.value.dist_park
         + (dist_palace.value[id] / max_dist_palace.value) * weight.value.dist_palace
-        + isCost[id] * weight.value.cost
-        + congestion[id] * weight.value.congestion
-        + (1 - (cnt_available_parking[id] / max_available_parking.value)) * weight.value.cnt_available_parking
-        + (dist_park.value[start][id] > dist_able_walk.value ? (cnt_shuttle_pass.value[id] / max_cnt_shuttle_pass.value) : 0) * weight.value.shuttle_pass];
+        + isCost.value[id] * weight.value.cost
+        + congestion.value[id] * weight.value.congestion
+        + (1 - (cnt_available_parking.value[id] / max_available_parking.value)) * weight.value.cnt_available_parking
+        + (dist_park.value[start][id] > dist_able_walk.value ? (isShuttle.value[id] ? (cnt_shuttle_pass.value[id] / max_cnt_shuttle_pass.value) : 1) : 0) * weight.value.shuttle_pass];
     }
 
     bestParklots.value.sort((a, b) => a[1] - b[1]);
+    console.log('최적 주차장 bestParklots:', bestParklots.value);
 }
 
 export function useFindPark() {

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 44">
+  <!-- 위치 표시 안쪽의 흰색 P는 작은 브라우저 탭에서도 보이도록 굵게 그립니다. -->
+  <path fill="#205bea" d="M20 0a19 19 0 0 0-19 19c0 10 10 18 17 24a3 3 0 0 0 4 0c7-6 17-14 17-24A19 19 0 0 0 20 0Z"/>
+  <path fill="white" fill-rule="evenodd" d="M13 9h8a7 7 0 0 1 0 14h-3v6h-5Zm5 4.5v5H21a2.5 2.5 0 0 0 0-5Z"/>
+</svg>

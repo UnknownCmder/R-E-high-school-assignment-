@@ -16,9 +16,9 @@ const cnt_shuttle_pass = ref({});
 
 
 const weight = ref({ //가중치 (반드시 합이 1이 되도록 설정)
-    dist_park: 0.35, 
+    dist_park: 0.4, 
     dist_palace: 0.35,
-    cnt_available_parking: 0.15, 
+    cnt_available_parking: 0.1, 
     cost: 0.05,
     congestion: 0.05, 
     shuttle_pass: 0.05

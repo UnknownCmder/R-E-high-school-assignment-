@@ -7,9 +7,9 @@ import { useFindPark } from './components/FindPark.js'
 const { map, origins: initialPoints } = simulationData
 const { weight, dist_able_walk, bestParklots, getMinWeightParking } = useFindPark()
 const DEFAULT_WEIGHT = {
-  dist_park: 0.35,
+  dist_park: 0.4,
   dist_palace: 0.35,
-  cnt_available_parking: 0.15,
+  cnt_available_parking: 0.1,
   cost: 0.05,
   congestion: 0.05,
   shuttle_pass: 0.05,
